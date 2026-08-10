@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İzmir Turizm Merkezi</title>
+    <link rel="icon" type="image/icon" href="img/favicon.png">
+    <link rel="stylesheet" href="style.css?v=100">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:wght@400;500;600;700&family=Nunito:wght@300..900&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Üst Menü -->
+    <div id="ust-menu">
+        <h1 class="menu-logosu">İzmir Turizm Merkezi</h1>
+        <button class="mobil-menu-butonu" id="mobil-menu-butonu" aria-label="Menü" onclick="menuAcKapat()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="menu-linkleri" id="menu-linkleri">
+            <a href="#" class="menu-linki aktif">Ana Sayfa</a>
+            <a href="harita.html" class="menu-linki">Harita</a>
+            <a href="#" class="menu-linki">Favoriler</a>
+        </div>
+    </div>
+
+    <div class="karsilama-alani">
+        <div class="kahraman-konteyner">
+            <div class="kahraman-sol">
+                <h1>İzmir'in tarihi, kültürel ve<br>doğal güzelliklerini keşfet.</h1>
+                <p class="kahraman-alt-metni">Plajlar, müzeler, tarihi hanlar, hamamlar, antik kentler ve tüm turistik noktaları keşfet.</p>
+                <div class="arama-konteyner">
+                    <div class="arama-girdi-grubu">
+                        <input type="text" placeholder="Yer, kategori veya ilçe ara..." class="arama-kutusu" id="ana-arama-kutusu" autocomplete="off">
+                        <button type="button" class="arama-temizle-butonu" id="arama-temizle-butonu" aria-label="Temizle" style="display: none;">
+                            <img src="img/clear.svg" alt="Temizle" class="temizle-ikonu">
+                        </button>
+                        <div id="arama-onerileri" class="arama-onerileri" style="display: none;"></div>
+                        <button class="arama-mobil-ikon-butonu" type="button" aria-label="Ara">
+                            <img src="img/search.png" alt="Arama İkonu">
+                            <span class="arama-mobil-metin">Keşfet</span>
+                        </button>
+                    </div>
+                    <button class="arama-butonu" type="submit">
+                        <img src="img/search.png" alt="Arama İkonu" class="arama-ikonu">
+                        <span class="buton-yazisi" style="font-family: 'Rubik',sans-serif; font-weight: 400; font-size: 16px;">Keşfet</span>
+                    </button>
+                </div>
+            </div>
+            <div class="kahraman-sag">
+                <img src="img/efes.png" alt="Efes Antik Kenti" class="efes-resmi">
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana İçerik Konteyneri -->
+    <div class="ana-konteyner">
+        <!-- Kategoriler Bölümü -->
+        <div class="bolum-konteyner">
+            <h2 class="bolum-basligi">Kategoriler</h2>
+            <div class="kategori-kartlari-konteyner">
+                <!-- Kart: Plajlar -->
+                <div class="kategori-kart mavi-tema" id="plajlar-karti" onclick="kartGosterGizle('plajlar')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/plajlar.svg" alt="Plajlar İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Plajlar</h3>
+                            <p>İzmir'in mavi bayraklı ve halk plajlarını keşfet.</p>
+                            <span class="kategori-etiketi">35 Plaj</span>
+                        </div>
+                    </div>
+
+                    <!-- Plajlar Veri Tablosu -->
+                    <div id="plajlar-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Plajlar Verileri</h4>
+                            <div id="plajlar-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="plajlar-ilce-secici">İlçe Filtresi:</label>
+                                <select id="plajlar-ilce-secici" onchange="filtrele('plajlar')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="plajlar-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="plajlar-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('plajlar')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="plajlar-tablo-govdesi">
+                                    <tr>
+                                        <td>ALİAĞA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,829607485254</td>
+                                        <td>-</td>
+                                        <td>3</td>
+                                        <td>YALI</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Anatolya Beach Club</td>
+                                        <td class="koordinat-metni">26,97914970191</td>
+                                        <td>PLAJ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KARABURUN</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,529470598791</td>
+                                        <td>-</td>
+                                        <td>1000</td>
+                                        <td>MORDOĞAN</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Ardıç Plajı</td>
+                                        <td class="koordinat-metni">26,613636229878</td>
+                                        <td>SAHİL</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>URLA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,400250805281</td>
+                                        <td>-</td>
+                                        <td>18</td>
+                                        <td>GÜVENDİK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Aren Beach Club</td>
+                                        <td class="koordinat-metni">26,747853588897</td>
+                                        <td>YALI</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>DİKİLİ</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,934617576898</td>
+                                        <td>-</td>
+                                        <td>995</td>
+                                        <td>ÇANDARLI</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Arıkent Sitesi Plajı</td>
+                                        <td class="koordinat-metni">26,847424327403</td>
+                                        <td>BİMEYKO 2</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KARABURUN</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,618786787019</td>
+                                        <td>-</td>
+                                        <td>1000</td>
+                                        <td>PARLAK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Badem Bükü Plajı</td>
+                                        <td class="koordinat-metni">26,356543448969</td>
+                                        <td>OVAİÇİ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>DİKİLİ</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">39,036472219159</td>
+                                        <td>-</td>
+                                        <td>995</td>
+                                        <td>BADEMLİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bademli Halk Plajı</td>
+                                        <td class="koordinat-metni">26,818827335275</td>
+                                        <td>BADEMLİ 37</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>ÇEŞME</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,325541861506</td>
+                                        <td>-</td>
+                                        <td>1001</td>
+                                        <td>BOYALIK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Boyalık Halk Plajı</td>
+                                        <td class="koordinat-metni">26,327729747462</td>
+                                        <td>3187</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>URLA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,402984528009</td>
+                                        <td>-</td>
+                                        <td>18</td>
+                                        <td>GÜVENDİK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Çeşmealtı Mavi Plaj</td>
+                                        <td class="koordinat-metni">26,741274508064</td>
+                                        <td>GÜVENDİK ÖREN</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>URLA</td>
+                                        <td>155</td>
+                                        <td class="koordinat-metni">38,390191534493</td>
+                                        <td>-</td>
+                                        <td>18</td>
+                                        <td>DENİZLİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Çeşmealtı Plajı</td>
+                                        <td class="koordinat-metni">26,751493783784</td>
+                                        <td>YALI</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>DİKİLİ</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,953518936072</td>
+                                        <td>-</td><td>995</td><td>DENİZKÖY</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Denizköy Plajı</td>
+                                        <td class="koordinat-metni">26,81009738594</td>
+                                        <td>DENİZKÖY ATATÜRK</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="plajlar-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Meydanlar -->
+                <div class="kategori-kart turuncu-tema" id="meydanlar-karti" onclick="kartGosterGizle('meydanlar')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/meydanlar.svg" alt="Meydanlar İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Meydanlar</h3>
+                            <p>Kentin tarihi ve kültürel buluşma noktalarını görüntüle.</p>
+                            <span class="kategori-etiketi">96 Meydan</span>
+                        </div>
+                    </div>
+
+                    <!-- Meydanlar Veri Tablosu -->
+                    <div id="meydanlar-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Meydanlar Verileri</h4>
+                            <div id="meydanlar-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="meydanlar-ilce-secici">İlçe Filtresi:</label>
+                                <select id="meydanlar-ilce-secici" onchange="filtrele('meydanlar')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="meydanlar-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="meydanlar-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('meydanlar')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="meydanlar-tablo-govdesi">
+                                    <tr>
+                                        <td>GAZİEMİR</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,321167539361</td>
+                                        <td>-</td>
+                                        <td>15</td>
+                                        <td>GAZİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Abdullah Arda Çolpan Meydanı</td>
+                                        <td class="koordinat-metni">27,126516800119</td>
+                                        <td>ABDULLAH ARDA</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>TİRE</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,089139751182</td>
+                                        <td>-</td>
+                                        <td>997</td>
+                                        <td>İPEKÇİLER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Adliye Meydanı</td>
+                                        <td class="koordinat-metni">27,73923550508</td>
+                                        <td>ADLİYE</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>GÜZELBAHÇE</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,375261160301</td>
+                                        <td>-</td>
+                                        <td>1</td>
+                                        <td>SİTELER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Adnan Kahveci Meydanı</td>
+                                        <td class="koordinat-metni">26,875592384231</td>
+                                        <td>ADNAN KAHVECİ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>NARLIDERE</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,393692357316</td>
+                                        <td>-</td>
+                                        <td>5</td>
+                                        <td>ÇAMTEPE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Ahmet Priştina Kent Meydanı</td>
+                                        <td class="koordinat-metni">27,010188452656</td>
+                                        <td>GÜNGÖREN</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>GÜZELBAHÇE</td>
+                                        <td>1</td>
+                                        <td class="koordinat-metni">38,360965835565</td>
+                                        <td>-</td>
+                                        <td>1</td>
+                                        <td>ÇELEBİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Ahmet Taner Kışlalı Meydanı</td>
+                                        <td class="koordinat-metni">26,889096404808</td>
+                                        <td>AHMET TANER KIŞLALI</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>TİRE</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,051038531488</td>
+                                        <td>-</td>
+                                        <td>997</td>
+                                        <td>AKÇAŞEHİR</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Akçeşehir Mahallesi Meydanı</td>
+                                        <td class="koordinat-metni">27,631309420037</td>
+                                        <td>ÇEŞMELİ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>TİRE</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,085582634531</td>
+                                        <td>-</td>
+                                        <td>997</td>
+                                        <td>CUMHURİYET</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Alay Meydanı</td>
+                                        <td class="koordinat-metni">27,730508147537</td>
+                                        <td>ALAY</td>
+                                    </tr>
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,41938499154</td>
+                                        <td>İç Liman'ın doldurulmasıyla elde edilen son alanlardan birindeyiz. Oikonomos, 1817 tarihli kitabında, doldurulan bu alandan Ali Paşa Viranesi olarak söz ediyor. 1827 tarihli başka bir kaynakta Gemiler İskelesi de denilen yer, günümüzdeki adıyla Ali Paşa Meydanı olarak anılmış. O döneme ait gravürlerde rastladığımız, kervanların yüklerini boşalttığı, develerin, atların dinlendiği alan, yıllar geçtikçe yapılarla doldurularak küçülmüş ve günümüzdeki halini almış.
+                                            Ali Paşa Meydanı, 19. yüzyıl ortalarından itibaren İzmir çarşısının odağı olmuş. Meydanın etrafında, günümüze ulaşamayan Hastane Hanı, Hüseyin Bey Hanı gibi çeşitli hanlar bulunuyormuş. Belirli bir plana göre yapılmış İzmir'in ilk tanımlı meydanı olması, Osmanlı planlama literatüründe ona önemli bir yer kazandırmış. Meydanın aynı zamanda simgesi olan Hacı Salih Paşa Şadırvanı ise ziyaretçilerin her daim su kaynağı olur.
+                                            Meydan ve etrafındaki hanlar, 1891 yılında İzmir Ticaret Borsası kurulana kadar bir tür borsa görevi üstlenmiş. Ancak, Ticaret Borsası'nın rıhtımdaki binasında faaliyete geçmesi, yabancı sermayeli bankaların liman çevresinde konumlanmasıyla ekonomik etkinliğini kaybetmeye başlamış. Bu değişimle birlikte alan sadece depolama işlevi görür hale gelmiş. Buna karşın, meydanın 20. yüzyıl başlarına kadar İzmir'in belli dönemlerde kurulan tek pazarı olan hayvan pazarının kurulduğu yer olduğunu sözlerimize ekleyelim.
+                                            Burası bir dönem değirmen taşı yapan ustaların bulunduğu alan olduğu için Taşçılar İçi olarak da bilinir. Günümüzde, tek bir meslek grubu yerine çeşitli sektörlerden esnafların bir arada olduğu, sokak müzisyenleri ve müdavimleri ile hala capcanlı Ali Paşa Meydanı.</td>
+                                            <td>21</td>
+                                            <td>KONAK</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Ali Paşa Meydanı</td>
+                                            <td class="koordinat-metni">27,132806452788</td>
+                                            <td>866</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KARŞIYAKA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,455627724693</td>
+                                        <td>Türkiyenin İzmir ilinin Karşıyaka ilçesinde yer alan bir meydandır. Atatürk, Annesi ve Kadın Hakları Anıtı meydanda bulunmaktadır. Meydan, ilçede gerçekleştirilen birçok etkinliğe ev sahipliği yapmaktadır.</td>
+                                        <td>20</td>
+                                        <td>TUNA</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Anayasa Meydanı</td>
+                                        <td class="koordinat-metni">27,124024230872</td>
+                                        <td>CEMAL GÜRSEL</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BUCA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,385444612102</td>
+                                        <td>-</td>
+                                        <td>8</td>
+                                        <td>ADATEPE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Asporuk Meydanı</td>
+                                        <td class="koordinat-metni">27,179299661411</td>
+                                        <td>ASPARUK</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="meydanlar-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Tarihi Hamamlar -->
+                <div class="kategori-kart kirmizi-tema" id="hamamlar-karti" onclick="kartGosterGizle('hamamlar')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/hamamlar.svg" alt="Tarihi Hamamlar İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Tarihi Hamamlar</h3>
+                            <p>İzmir'in tarihi hamamlarını ve banyo kültürünü keşfet.</p>
+                            <span class="kategori-etiketi">24 Hamam</span>
+                        </div>
+                    </div>
+
+                    <!-- Tarihi Hamamlar Veri Tablosu -->
+                    <div id="hamamlar-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Tarihi Hamamlar Verileri</h4>
+                            <div id="hamamlar-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="hamamlar-ilce-secici">İlçe Filtresi:</label>
+                                <select id="hamamlar-ilce-secici" onchange="filtrele('hamamlar')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="hamamlar-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="hamamlar-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('hamamlar')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hamamlar-tablo-govdesi">
+                                    <tr>
+                                        <td>BORNOVA</td>
+                                        <td>5/A</td>
+                                        <td class="koordinat-metni">38,425309582885</td>
+                                        <td>-</td>
+                                        <td>2</td>
+                                        <td>SERİNTEPE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Altındağ Hamamı</td>
+                                        <td class="koordinat-metni">27,199579292598</td>
+                                        <td>4289</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>40</td>
+                                        <td class="koordinat-metni">38,421557541181</td>
+                                        <td>-</td>
+                                        <td>21</td>
+                                        <td>GÜNEY</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bahçeli Hamamı</td>
+                                        <td class="koordinat-metni">27,158587379553</td>
+                                        <td>GÜRÇEŞME</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KARABAĞLAR</td>
+                                        <td>40A</td>
+                                        <td class="koordinat-metni">38,404226308441</td>
+                                        <td>Hamam artık faal değildir.</td>
+                                        <td>19</td>
+                                        <td>BAHÇELİEVLER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bahçelievler Hamamı</td>
+                                        <td class="koordinat-metni">27,12184244414</td>
+                                        <td>502/2</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>890</td>
+                                        <td class="koordinat-metni">38,421637685661</td>
+                                        <td>Hamamın yapım tarihini belirten bir bilgiye rastlanmamakla birlikte yapı üslubundan 18.-19. yüzyıllarda yapıldığı sanılmaktadır. Kesme taş ve tuğladan yapılan hamam soyunmalık, ılıklık ve sıcaklık( hamam) bölümlerinden meydana gelmiştir. Soyunmalık bölümü kare planlı olup, üzeri pandantifli (kare planlı yapıların üzerine kubbe örtmede kullanılan bir geçiş elemanı) bir kubbe ile örtülmüştür. Ilıklık ayna tonoz örtülü olup, üç bölümden meydana gelmiştir. Sıcaklık bölümü kare planlı olup, üzeri pandantifli bir kubbe ile örtülüdür. Hamam günümüzde iyi bir durumdadır.</td>
+                                        <td>21</td>
+                                        <td>ETİLER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Basmane Hamamı</td>
+                                        <td class="koordinat-metni">27,143763377507</td>
+                                        <td>ANAFARTALAR</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BORNOVA</td>
+                                        <td>6C</td>
+                                        <td class="koordinat-metni">38,466122983642</td>
+                                        <td>-</td>
+                                        <td>2</td>
+                                        <td>ERGENE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bornova Sultan Hamamı</td>
+                                        <td class="koordinat-metni">27,218540684071</td>
+                                        <td>MUSTAFA KEMAL</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>93/A</td>
+                                        <td class="koordinat-metni">38,416353849797</td>
+                                        <td>16. yy. sonlarında inşa edilen hamamımız, Osmanlı mimarisinin hala korunduğu bir tarihi yapıdır. Yıkanma yeri tek kubbe üzerine, ılıklık ise üç ufak kubbe kullanılarak inşa edilmiştir. En son 1995 yılında Selahattin İşbilir tarafından Hüseyin Esen`e restore ettirilip günümüzdeki haline gelmiştir. İzmir`de en yüksek kubbeye sahip olan hamamdır.</td>
+                                        <td>21</td>
+                                        <td>KESTELLİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Çivici Hamamı</td>
+                                        <td class="koordinat-metni">27,134353209141</td>
+                                        <td>KESTELLİ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>3</td>
+                                        <td class="koordinat-metni">38,414663226014</td>
+                                        <td>Hamamın yapım tarihini belirten bir kitabesi bulunmamakla birlikte yapı üslubundan 17.-18. yüzyıllarda yapıldığı sanılmaktadır. Kesme taş, moloz taş ve tuğladan yapılmış olan hamam soyunmalık, ılıklık ve sıcaklık(hamam) bölümlerinden meydana gelmiştir. Soyunmalık kısmı kareye yakın dikdörtgen planlı olup, üzeri ahşap bir kubbe ile örtülmüştür. Ilıklık kare planlı, üzeri de çapraz tonozla (bir çatı biçimi) örtülüdür. Buradan geçilen sıcaklık ise dikdörtgen planlıdır ve üzeri manastır tonozu (bir çatı biçimi) ile örtülüdür. Hamam günümüzde iyi bir durumdadır.</td>
+                                        <td>21</td>
+                                        <td>KAHRAMAN MESCİT</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Çukur Hamamı</td>
+                                        <td class="koordinat-metni">27,133347272363</td>
+                                        <td>841</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>GAZİEMİR</td>
+                                        <td>64</td>
+                                        <td class="koordinat-metni">38,326077708113</td>
+                                        <td>-</td>
+                                        <td>15</td>
+                                        <td>GAZİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Gaziemir Hamamı</td>
+                                        <td class="koordinat-metni">27,13492289438</td>
+                                        <td>26</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BERGAMA</td>
+                                        <td>42</td>
+                                        <td class="koordinat-metni">39,120888651677</td>
+                                        <td>-</td>
+                                        <td>999</td>
+                                        <td>TURABEY</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Hacı Hekim Hamamı</td>
+                                        <td class="koordinat-metni">27,179855534271</td>
+                                        <td>BANKALAR</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KARABAĞLAR</td>
+                                        <td>16/A</td>
+                                        <td class="koordinat-metni">38,377900789599</td>
+                                        <td>-</td>
+                                        <td>19</td>
+                                        <td>YUNUS EMRE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Havuzlu Hamamı</td>
+                                        <td class="koordinat-metni">27,133862893384</td>
+                                        <td>4023</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="hamamlar-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Kaplıcalar -->
+                <div class="kategori-kart turkuaz-tema" id="kaplicalar-karti" onclick="kartGosterGizle('kaplicalar')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/kaplicalar.svg" alt="Kaplıcalar İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Kaplıcalar</h3>
+                            <p>Termal ve şifalı kaplıca kaynaklarını görüntüle.</p>
+                            <span class="kategori-etiketi">3 Kaynak</span>
+                        </div>
+                    </div>
+
+                    <!-- Kaplıcalar Veri Tablosu -->
+                    <div id="kaplicalar-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Kaplıcalar Verileri</h4>
+                            <div id="kaplicalar-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="kaplicalar-ilce-secici">İlçe Filtresi:</label>
+                                <select id="kaplicalar-ilce-secici" onchange="filtrele('kaplicalar')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="kaplicalar-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="kaplicalar-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('kaplicalar')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kaplicalar-tablo-govdesi">
+                                    <tr>
+                                        <td>BALÇOVA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,388427578987</td>
+                                        <td>-</td>
+                                        <td>14</td>
+                                        <td>KORUTÜRK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Balçova Termal Otel</td>
+                                        <td class="koordinat-metni">27,035333947516</td>
+                                        <td>HAVUZBAŞI</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>SEFERİHİSAR</td>
+                                        <td>32/C</td>
+                                        <td class="koordinat-metni">38,089489366176</td>
+                                        <td>Karakoç`taki sağlık ılıcaları 3.000 yıldan beri kullanılmaktadır. Erken Bizans Dönemi`nde gözde olan, Efeslilerin sıkça kullandıkları;  Seferihisar ilçesinin 17 km güneydoğusunda Kavakdere Köyü yakınında; Ürkmez köyünün (Lebedos) 7-8 km kuzeybatısında bulunan bu kaplıcanın suyu bol miktarda karbondioksit, bikarbonat ve sodyumklorür içermektedir. Kaplıca suyu romatizma, deri hastalıkları, raşitizm hastalıklarının tedavisinde kullanılmaktadır. Ayrıca içme olarak kullanıldığında da mide ve bağırsak hastalıklarına iyi gelmektedir.</td>
+                                        <td>12</td>
+                                        <td>CUMHURİYET</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Karakoç Kaplıcaları</td>
+                                        <td class="koordinat-metni">26,917098236171</td>
+                                        <td>5295</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>SEFERİHİSAR</td>
+                                        <td>9</td>
+                                        <td class="koordinat-metni">38,122493286423</td>
+                                        <td>-</td>
+                                        <td>12</td>
+                                        <td>KAVAKDERE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Kavaklıdere Termal Tesisleri</td>
+                                        <td class="koordinat-metni">26,910561464275</td>
+                                        <td>KAVAKDERE YOLU</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="kaplicalar-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Fuar Alanları -->
+                <div class="kategori-kart pembe-tema" id="fuar-karti" onclick="kartGosterGizle('fuar')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/fuar.svg" alt="Fuar Alanları İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Fuar Alanları</h3>
+                            <p>Kültürpark ve diğer önemli fuar alanlarını keşfet.</p>
+                            <span class="kategori-etiketi">2 Fuar</span>
+                        </div>
+                    </div>
+
+                    <!-- Fuar Alanları Veri Tablosu -->
+                    <div id="fuar-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Fuar Alanları Verileri</h4>
+                            <div id="fuar-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="fuar-ilce-secici">İlçe Filtresi:</label>
+                                <select id="fuar-ilce-secici" onchange="filtrele('fuar')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="fuar-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="fuar-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('fuar')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fuar-tablo-govdesi">
+                                    <tr>
+                                        <td>GAZİEMİR</td>
+                                        <td>2-4</td>
+                                        <td class="koordinat-metni">38,3471267516</td>
+                                        <td>Çalışma Saatleri : 08:30 - 18:30</td>
+                                        <td>15</td><td>ZAFER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Fuar İzmir</td>
+                                        <td class="koordinat-metni">27,120478428268</td>
+                                        <td>840</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,428613492138</td>
+                                        <td>Türkiyenin en büyük  fuarı olan İzmir Enternasyonal Fuarı, Kurtuluş Savaşı sırasında kent merkezinde Yunanlılar tarafından yakıp yıkılmış bir alanda 1936 yılında kurulmuştur. 421.000 metrekarelik bir alanı kaplar. Fuarın kurulmasındaki amaç, Atatürkün isteği doğrultusunda Yeni Türk Cumhuriyetinin diğer devletlerle olan ekonomik bağlantısını sağlamaktı. İzmir Enternasyonal Fuarının ilk açılışında yeni teknolojiler tanıtılmış, kültürel, sanatsal ve turizm yönünden organizasyonlarla Türkiyenin dünyaya tanıtımı yapılmıştır. İçinde İzmir Enternasyonal Fuarı ile çeşitli ihtisas fuarlarının düzenlendiği ve fuar alanıyla özdeşleşen Kültürpark, tüm dünyadan yüzlerce çeşit ağaç ve bitki barındıran yeşil alanları ile adeta İzmirin akciğeridir. Kültürpark içinde fuar alanları dışında, tarih ve sanat müzesi, sanat galerisi, sanat merkezi, paraşüt kulesi, açıkhava tiyatrosu, hayvanat bahçesi ve lunapark ile yüzme havuzu, kapalı spor salonu, tenis kortları, halı saha gibi çeşitli etkinliklere imkan tanıyan yapılar bulunuyor. Bu haliyle Kültürpark eğlence, spor ve kültürel amaçlı olarak bütün yıl kullanılma olanağı sunuyor.</td>
+                                        <td>21</td>
+                                        <td>MİMAR SİNAN</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">İzmir Enternasyonal Fuarı(Kültürpark)</td>
+                                        <td class="koordinat-metni">27,145693422731</td>
+                                        <td>ŞAİR EŞREF</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="fuar-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Antik Kentler -->
+                <div class="kategori-kart kahve-tema" id="antikkentler-karti" onclick="kartGosterGizle('antikkentler')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/antikkentler.svg" alt="Antik Kentler İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Antik Kentler</h3>
+                            <p>Tarihe ışık tutan antik şehirleri ve ören yerlerini gör.</p>
+                            <span class="kategori-etiketi">36 Antik Kent</span>
+                        </div>
+                    </div>
+
+                    <!-- Antik Kentler Veri Tablosu -->
+                    <div id="antikkentler-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Antik Kentler Verileri</h4>
+                            <div id="antikkentler-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="antikkentler-ilce-secici">İlçe Filtresi:</label>
+                                <select id="antikkentler-ilce-secici" onchange="filtrele('antikkentler')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="antikkentler-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="antikkentler-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('antikkentler')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="antikkentler-tablo-govdesi">
+                                    <tr>
+                                        <td>URLA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,21345633429</td>
+                                        <td>Airai, Teos antik kentinin kuzey limanında, Sığacık körfezinin kuzey kıyısındaki Demircili köyü yakınındadır. Thoukydides ile Strabonun Erai diye sözünü ettiği kentin İlk Çağları ile ilgili bilgiler yok denecek kadar azdır. Aira sözcüğü Anadolu kökenli bir kelimenin Hellen diline uyarlanmış bir şekli olabilir. Hellen dilindeki karşılığı Demirci çekici anlamına gelir. Çevrede açık hiçbir kalıntıya rastlanmamaktadır. Yalnızca sağda solda sütun parçaları ve bazı evlerin duvarlarında da sütun başlıklarına rastlanmaktadır. Muhtemelen uzun yıllar boyunca bu kentçiğin taşları deniz yoluyla diğer kentlere taşınmıştır.</td>
+                                        <td>18</td>
+                                        <td>DEMİRCİLİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Airai (Erai) Antik Kenti</td>
+                                        <td class="koordinat-metni">26,69010796323</td>
+                                        <td>ADA</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,420816127356</td>
+                                        <td>İki bin yıl içinde antik bir yola, bir Osmanlı mezarlığına ve son olarak bir parka ev sahipliği yapmış görmekte olduğunuz bu alan.
+                                            2008 yılından beri sürdürülen kazı çalışmalarında, Smyrna'yı Kervan Köprüsü üzerinden Pergamon (Bergama), Phokaia (Foça), Sardis (Salihli) gibi Kuzey ve İç Ege kentlerine bağlayan yolun bir parçası tespit edilmiş. Ayrıca, Roma döneminde yeniden kullanılmış olan Hellenistik bir mezar steline ve iki konuta ilişkin kalıntılara rastlanmış. Her iki konut da şehrin kapılarından biri olan Magnesia Kapısı'ndan çıkan anayolun üzerindeymiş. Konutların kazılarında çok sayıda pişmiş topraktan küçük heykel parçası, günlük kullanıma ait metal kaplar, seramikten pişirme ve servis kapları ele geçirilmiş. Geç Roma ve Geç Antik Çağ'da Hristiyanlığın yayılmasının bir yansıması olarak MS 4. yüzyılı işaret eden bronz haç ve buhurdanlık gibi objeler de bulunmuş. Ele geçen nitelikli objeler de göz önünde bulundurularak, Basmane mevkiinde bu dönemde varlıklı kişilerin yaşadığı düşünülmekte.
+                                            Alandaki konutların kullanımı, dönem dönem yapılan onarım ve eklentilerle MS 6./7. yüzyıla kadar sürmüş ve büyük bir yangın ile sona ermiş. 10. yüzyıldan sonra yeniden yapılaşmaya gidildiği anlaşılıyor.
+                                            Eski adı Musalla olan Altınpark, Osmanlı İmparatorluğu'nun son döneminde Faik Paşa Mezarlığı olarak kullanılmış. 1930'lu yıllarda kentteki birçok mezarlık gibi kaldırılarak Faik Ener Parkı'na dönüştürülmüş. Buraya adı verilen Faik Ener, Tilkilik Eczanesi'nin sahibi ve Milli Kütüphane'nin kurucularından biri. Daha çok Altınpark olarak anılan Faik Ener Parkı, mezarlık yıllarından kalan servi ağaçlarının yanı sıra kaskatlı havuzu, salıncakları ve çiçekleriyle ünlüymüş.
+                                            Park alanına sonraki yıllarda belediyeye ait bir bina ve bir okul binası inşa edilmiş. 2007 yılında ortaya çıkan buluntular üzerine Altınpark kazıları başlamış. Konak Belediyesi tarafından hazırlanan projeyle Altınpark'ta kapalı ve yarı açık sergileme alanları ile arkeolojik kalıntıların ziyarete açılması planlanıyor.</td>
+                                            <td>21</td>
+                                            <td>FAİK PAŞA</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Altınpark Arkeolojik Alanı</td>
+                                            <td class="koordinat-metni">27,14465858402</td>
+                                            <td>960</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>BAYRAKLI</td>
+                                        <td>119</td>
+                                        <td class="koordinat-metni">38,464315916715</td>
+                                        <td>İzmirin ilk kurulduğu bölgedir. Bayraklı Höyüğü olarak da bilinen kent, Eskiçağda küçük bir yarımadadır. M.Ö. 3000 den itibaren sürekli yerleşim alanı olarak varlığını sürdürmüştür. Hellen dünyasının en eski geometrik dokulu kent planı, Smyrnaya aittir. Höyük ve çevresinde 19. yüzyıldan itibaren gezginler ve arkeologlar çeşitli araştırmalarda bulunmakta ve kazılar devam etmektedir. Truva-Yortan ve  M.Ö. 7.yy a ait megaron tipi evler ile Tantalos un mezarı önemli arkeolojik kalıntılardır. Hitit uygarlıklarına ait buluntular vardır. Gün ışığına çıkarılan  heykeltraş eserleri Kültürpark Tarih ve Sanat müzesinde sergilenmektedir. Smyrnada Roma dönemine ait yapıların birçoğu, günümüzde yapılan yeni inşaatlar sebebiyle gözden kaybolmuştur.</td>
+                                        <td>11</td>
+                                        <td>TEPEKULE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bayraklı (Eski SMYRNA) Ören Yeri</td>
+                                        <td class="koordinat-metni">27,170312804607</td>
+                                        <td>ORD. PROF. DR. EKREM AKURGAL</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BERGAMA</td>
+                                        <td>32</td>
+                                        <td class="koordinat-metni">39,131465711779</td>
+                                        <td>
+                                            Kış Dönemi    
+                                            1 Ekim - 1 Nisan   
+                                            Açılış Saati: 08:30   
+                                            Kapanış Saati: 17:30   
+                                            Gişe Yaz / Kış Kapanış Saatleri    
+                                            Yaz Dönemi: 18:30   
+                                            Kış Dönemi: 17:00
+                                        </td>
+                                        <td>999</td>
+                                        <td>ULUCAMİİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bergama Akropol Ören yeri</td>
+                                        <td class="koordinat-metni">27,185810684892</td>
+                                        <td>AKROPOL</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BERGAMA</td>
+                                        <td>1</td>
+                                        <td class="koordinat-metni">39,121024254536</td>
+                                        <td>Asklepeion, zamanının en önemli sağlık merkezlerinden biridir, M.Ö. IV. yüzyılda kurulduğu düşünülen bu sağlık merkezi, eczacılığın babası Galenosun da yetiştiği yerdir. Bergama kentinin güneybatısında yer alan Asklepeion, Helenistik ve  Roma dönemlerinde son derece önem kazanmıştır. Burada görülebilecek yapılar arasında; Propylaion, Asklepios  Tapınağı, sütunlu yol ve tiyatro yer alır. Asklepion, o zamanın dünyasının her yerinden gelen hastaların tedavi gördüğü  bir sağlık merkezidir. Tedavi yöntemleri; şifa havuzları, cilt hastaları için çamur banyoları ve telkin yoluyla psikolojik  rahatlama tedavilerinin uygulanmasından oluşur. Bununla birlikte bitkilerden elde edilen ilaçların da kullanıldığı  bilinmektedir. Hastaların spor ve müzikle uğraşmaları da sağlanır, gördükleri rüyalar ve bunların yorumlanmasıyla da hastaların iyi olabileceğine inanılırdı. Günümüzde sadece temelleri bulunan kutsal suyun aktığı çeşmenin güneybatısında, uyku odaları vardır. Hastalar tedavi merkezine girmeden önce  yıkanır, beyaz giysiler giydirilir, kuşak ya da yüzüğü çıkarılır, başı zeytin dallarıyla süslenmiş bir koyunu kurban ettikten sonra törenle uyku odasına alınır ve uyutulur. Uyandığında ya hasta iyileşmiş olur ya da rahiplere anlatacağı bir rüya  görür. Bu rüyaya göre de, rahipler, tedavi yöntemi önerirler. Hastanenin giriş kapısındaki kaide de, Bütün Tanrıların Kutsiyeti İçin Asklepiona Ölüm Girmesi Yasaktır yazılı olduğu antik kaynaklarda belirtilir.</td>
+                                        <td>999</td>
+                                        <td>ZAFER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bergama Asklepeion Ören yeri</td>
+                                        <td class="koordinat-metni">27,170101260123</td>
+                                        <td>PROF.DR. FRİEDHELM KORTE</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BERGAMA</td>
+                                        <td>1</td>
+                                        <td class="koordinat-metni">39,122256441146</td>
+                                        <td>Antik Pergamonun ovada kalan en gösterişli yapısıdır. Gerek tasarımı, gerekse dev boyutları ile hayranlık uyandıran eser, kült ve sanat tarihi verilerine göre Roma İmparatoru Hadrianus zamanında (M.S.117-138) Mısır Tanrısı Serapise ithaf edilmiştir. Tapınak; M.S.V.yüzyılın ortalarında Erken Bizans döneminde ana binanın içine iki sıra sütun ilave edilerek üç nefli, bazilikal planlı bir kilise haline getirilerek Aziz Johannese adanmıştır. İncil de adı geçen Anadolunun ilk Yedi Kilisesinden biri olma ünvanına sahiptir. Tapınağın kuzeyinde kalan kule biçimli yuvarlak yapı Osmanlılar döneminde cami olarak kullanılmaya başlanmış ve halen Kurtuluş Camisi olarak hizmet vermektedir. Tapınağın hemen yanında bir havra da bulunmaktadır. Çok tanrılı Antik Çağ inanışları yanında üç ilahi dine de ev sahipliği yapan tapınak inanç turizmi açısından son derece önemlidir</td>
+                                        <td>999</td>
+                                        <td>İSLAMSARAY</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bergama Kızılavlu (Serapion Tapınağı) Ören Teri</td>
+                                        <td class="koordinat-metni">27,182875743222</td>
+                                        <td>KIZILAVLU</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>ÖDEMİŞ</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,290409123587</td>
+                                        <td>Bu  antik  kent,  tarihi  coğrafya  açısından  bugünkü  Birgi mahallesinin  olduğu  yerde,  Küçük  Menderes  Ovası’nın  kuzey  kenarında  Bozdağlar  zirvesinin  güney eteklerinde, Birgi Çayı çevresinde kurulmuştur. Dioshieron adı kentin antik dönemdeki bilinen ilk adıdır. Nitekim kent adı üzerine  yapılan  incelemelere  bakıldığı  zaman  tarihsel  süreci  içinde  yerleşim  alanının  hep  “kutsal  toprak” olarak kabul edildiğini gösteren farklı adlar karşımıza çıkmaktadır. 
+                                            Dioshieron, “Zeus’un Kutsal Yeri” anlamını taşımaktadır.</td>
+                                            <td>998</td>
+                                            <td>BİRGİ</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Dioshieron Antik Kenti</td>
+                                            <td class="koordinat-metni">28,069412687748</td>
+                                            <td>BİRGİ BOZDAĞ YOLU</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>SELÇUK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">37,938844121377</td>
+                                        <td>Yamaç Evler`in önünde,  Kuretler Caddesi`nin güneyinde 1929 yılında bulunan Anıt Mezar`dan, 15-18 yaşlarında bir kız iskeleti çıkmıştır. 9x9 m`lik kare planlı, 3,40 m yükseklikte bir `podium` üzerine oturan sekizgen planlı, korint düzenli (bir çeşit sütun süslemesi) mimarî süslemeleri M.Ö. 50-20 yıllarına tarihlendirilen Anıt Mezar`ın, zengin bir ailenin kızına ya da eşi Marcus Antonius ile Efesi ziyarete gelen Mısır Kraliçesi VII. Kleopatra`nın kızkardeşi IV. Arsinoe`ye ait olduğu sanılmaktadır.</td>
+                                        <td>10</td>
+                                        <td>ATATÜRK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Efes (Ephesos) Oktagon</td>
+                                        <td class="koordinat-metni">27,341338361383</td>
+                                        <td>EFES ÜST KAPI MEVKİİ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>ÇEŞME</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,382775677933</td>
+                                        <td>Kentte ele geçen bulgular bu yörede İlk Tunç Çağı'ndan bu yana yerleşimin olduğunu göstermiştir. İkinci Kolonileşme döneminde kent, Atina kralı Kadros soyundan gelen Knopos yönetimindeydi. Başlangıçta krallık ile yönetilen kent sonraları yine kral soyundan olan ancak halkın seçtiği Vasileuslar tarafından yönetildi. İon kentlerinin aralarında kurdukları Panionion dinsel ve siyasal birliğe katıldılar. Kent Payhagoras ile birlikte kısa süreli tiranlık dönemi yaşamış, bu dönemde üreterek dışarı sattığı değirmen taşları ile önem kazanmıştır. Erythrai, Lidya ve daha sonra da Persler'in eline geçer. Pers boyunduruğuna karşı diğer İon kentleri gibi ayaklanmaya katılan kente, bütün İon kentleri ile birlikte MÖ 334'te İskender, bağımsızlığını kazandırır. İskender'in ölümünden sonra ortaya çıkan kargaşalar sonucu bir çok el değiştiren Erythrai, Pergamon (Bergama) Krallığının eline geçer. MÖ 133'te ise Roma İmparatorluğu içinde özgür bir kent statüsü kazanır. Bu dönemde şarabı, keçileri, değirmen taşları ve kadın kahinleri Sibyl ile Herophile ile ün kazandı. MÖ 1.yüzyıl'da depremler, savaşlar ve Romalı komutanların yağmaları yüzünden büyük yıkıma uğrayan yöre, Bizans döneminde önemini yitirdi. 1366'da Türk Egemenliğine girdikten sonra da Erythre, Rhtyrai, Lythri gibi değişik adlar alan yöre; 16.yüzyıl'dan sonra İlderen ve Ildırı adlarıyla anılmıştır. Şehirde 1963-1966 yılları arasında Prof. Hakkı Gültekin ve sonraları Prof. Ekrem Akurgal tarafından kazı çalışmaları yapılmıştır. İlk önce MÖ 3.yüzyıl sonralarında yapıldığı sanılan Akropol'ün kuzey yamaçlarındaki antik tiyatro toprak altından çıkarıldı. Akropolün en yüksek düzlüğünde yapılan araştırmalarda da Athena tapınağına ait kalıntılar bulundu. Şehrin etrafının 5 km uzunluğunda surla çevrili olduğu anlaşıldı. Tiyatro kısmen açığa çıkarıldı. Araştırmalarda akropolde MÖ 6. ve 7.yüzyıl'dan kalma çanak, çömlek, taş ve topraktan figürler bulundu.Kazılar 2007 yılından beri Ankara Üniversitesi öğretim üyesi Doç. Dr. Ayşe Gül Akalın başkanlığında yürütülmektedir.</td>
+                                        <td>1001</td>
+                                        <td>ILDIR</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Erythrai (Ildırı) Antik Yerleşimi</td>
+                                        <td class="koordinat-metni">26,480677079771</td>
+                                        <td>30008</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>FOÇA</td>
+                                        <td>13</td>
+                                        <td class="koordinat-metni">38,669810369308</td>
+                                        <td>Önemli bir liman kenti olan Phokaia, Yunanistandaki Dor istilasından kaçarak Ege sahillerine gelen İyonlar tarafından kurulmuştur. 12. ve 13. yylarda Cenevizlilerin eline geçen kent, 1455 yılında Fatih Sultan Mehmet zamanında Osmanlı egemenliğine  girmiştir. Son dönemde Athena tapınağı alanında bulunan Arkaik Dönemden kalma, işlemesi nispeten kolay tüf taşından (Foça Taşı - Lithos Phokaikos) büyük gryphon ve at heykelleri, Phokaianın Antik Yunan dünyasında büyük taş heykeltıraşlığındaki öncü konumunu ortaya koyar. Phokaiada arkeolojik kazılar halen devam etmektedir.</td>
+                                        <td>4</td>
+                                        <td>ATATÜRK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Foça Ören Yeri</td>
+                                        <td class="koordinat-metni">26,752313022917</td>
+                                        <td>AŞIKLAR</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="antikkentler-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Kule, Anıt ve Heykeller -->
+                <div class="kategori-kart gri-tema" id="kuleanitveheykeller-karti" onclick="kartGosterGizle('kuleanitveheykeller')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/kuleanitveheykeller.svg" alt="Kule, Anıt ve Heykeller İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Kule, Anıt ve Heykeller</h3>
+                            <p>Kentin simgesi haline gelen anıt ve heykelleri keşfet.</p>
+                            <span class="kategori-etiketi">36 Anıt</span>
+                        </div>
+                    </div>
+
+                    <!-- Kule, Anıt ve Heykeller Veri Tablosu -->
+                    <div id="kuleanitveheykeller-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Kule, Anıt ve Heykeller Verileri</h4>
+                            <div id="kuleanitveheykeller-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="kuleanitveheykeller-ilce-secici">İlçe Filtresi:</label>
+                                <select id="kuleanitveheykeller-ilce-secici" onchange="filtrele('kuleanitveheykeller')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="kuleanitveheykeller-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="kuleanitveheykeller-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('kuleanitveheykeller')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kuleanitveheykeller-tablo-govdesi">
+                                    <tr>
+                                        <td>KARŞIYAKA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,455488561385</td>
+                                        <td>İlk hali 1972 yılında inşa edilen Karşıyakanın simgesi Atatürk, Annesi ve Kadın Hakları Anıtı 2018 yılında yeniden yapılarak boyu 41.7 metreye yükseltildi. 7 bin metrekarelik Anayasa Meydanı içinde yer alan Anıt, dikit plakaları sarmalayan bronz bir kuşaktan oluşmaktadır. Bronz kuşak üzerinde Atatürk, annesi Zübeyde Hanım ve çeşitli meslek dallarında uğraş veren Türk kadınını simgeleyen kabartma figürler yer almaktadır. Anıtın alt kısmında ise, Cumhuriyet tarihine yön veren kadınların ölümsüzleştirildiği Kadına Saygı Müzesi bulunmaktadır.</td>
+                                        <td>20</td>
+                                        <td>TUNA</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Atatürk , Annesi Ve Kadın Hakları Anıtı</td>
+                                        <td class="koordinat-metni">27,124122385608</td>
+                                        <td>YALI</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,428893791856</td>
+                                        <td>Cumhuriyet Meydanında büyük önderimiz Atatürkün Ordular İlk Hedefiniz Akdenizdir İleri komutunu taşıyan anıt, İtalyan heykeltıraş Pietro Canunica (18691962) tarafından 1932 yılında yapılmıştır.  Heykelin kaide tasarımı Y.Mimar Asım Kömürcüye aittir. Atatürkü üniforması ile bir at üzerinde tüm heybeti ile gösterir. Kaidenin ön yüzünde elinde bayrak tutan kadın, çocuk ve asker tasvir edilmiştir. Böylece Kurtuluş Savaşında milletin top yekûn mücadelesi anlatılmak istenmiştir. Kaidesindeki milli mücadele kabartmaları görülmeğe değerdir. Atatürk anıtı 18 Temmuz 1932de İzmir Belediye Başkanı Dr. Behçet Uzun açılış konuşmasının ardından, dönemin Başbakanı İsmet İnönünün sözleri ile açılmıştır. Bu anıt İzmirliler tarafından Atatürke bir teşekkür amacı ile yaptırılmıştır.</td>
+                                        <td>21</td>
+                                        <td>KÜLTÜR</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Atatürk Anıtı</td>
+                                        <td class="koordinat-metni">27,134486537201</td>
+                                        <td>CUMHURİYET</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BORNOVA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,462647811858</td>
+                                        <td>Bornova Büyük Parkın açılışı dolayısıyla 1933 tarihinde heykeltıraş Ali Hadi Bara tarafından yapılmıştır.</td>
+                                        <td>2</td>
+                                        <td>KAZIMDİRİK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Atatürk Büstü</td>
+                                        <td class="koordinat-metni">27,216621470601</td>
+                                        <td>155</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>MENEMEN</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,609323532717</td>
+                                        <td>-</td>
+                                        <td>17</td>
+                                        <td>KASIMPAŞA</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Atatürk Heykeli</td>
+                                        <td class="koordinat-metni">27,070305173177</td>
+                                        <td>DİYEM KAHYA</td>
+                                    </tr>
+
+                                    <tr><td>BALÇOVA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,41068556344</td>
+                                        <td>-</td>
+                                        <td>14</td>
+                                        <td>İNCİRALTI</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bağımsız Yargı ve Danıştay Anıtı</td>
+                                        <td class="koordinat-metni">27,03600981705</td>
+                                        <td>BAŞAK</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>SELÇUK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,01475207749</td>
+                                        <td>Selçuk'tan Tire istikametine giderken, Belevi Beldesini 3 km geçince İzmir-Aydın otoyolunun altından sağa giren geçitten geçtikten sonra yamaçta büyük bir mezar anıtı görülür. Belevi Mezar Anıtı. Bu anıt, Belevi Beldesi ve civarındaki ilçe ve köylerde Yatık Kale ismiyle de bilinir. Erken Helenistik çağa tarihlenen bu mezar anıtının çok önemli bir kişiye ait olduğu sanılmaktadır.</td>
+                                        <td>10</td>
+                                        <td>BELEVİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Belevi Mezar Anıtı</td>
+                                        <td class="koordinat-metni">27,472017348778</td>
+                                        <td>İZMİR AYDIN OTOYOLU</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,41799564557</td>
+                                        <td>Görme engelli oluşu ve hakkında anlatılan hikâyelerle Kemeraltı çarşısının sembol isimlerinden olan, 1997 yılında hayatını kaybeden Benzinci Kör Hafızın anısını yaşatmayı hedefleyen heykeli İzmirli heykeltıraş Can Akdaş yaptı. Heykel, Kemeraltının sadece tarihi yapılarıyla değil esnafı ve sembol isimleriyle de kent kültürünün önemli bir parçası olduğunu yeni nesillere aktarmayı hedefliyor. Heykel çalışması aynı zamanda kent aidiyeti, insan-mekan ilişkisi ve vefa duygusuna atıfta bulunuyor.</td>
+                                        <td>21</td>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Benzinci Kör Hafız</td>
+                                        <td class="koordinat-metni">27,129651543042</td>
+                                        <td>MİLLİ KÜTÜPHANE</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>ÇEŞME</td>
+                                        <td>1</td>
+                                        <td class="koordinat-metni">38,323534761426</td>
+                                        <td>Musalla Mahallesi'nde bulunmaktadır. Çeşme Kalesi batı cephesi önündedir. 12 Mayıs 1975 tarihinde<strong> </strong>ünlü Türk Denizcisi ve Devlet Adamı Cezayirli Gazi Hasan Paşa'nın anısına yapılmıştır.Cezayirli Gazi Hasan Paşa (d. 1713-ö. 19 Mart 1790), III. Selim saltanatında 3 Aralık 1789-17 Mart 1790 tarihleri arasında sadrazamlık yapmış bir Osmanlı devlet adamı ve askeridir. Evcilleştirdiği bir aslan ile birlikte dolaşması ile meşhur olmuştur. Palabıyık lakabı ile anılmıştır.</td>
+                                        <td>1001</td>
+                                        <td>MUSALLA</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Cezayirli Gazi Hasan Paşa Anıtı</td>
+                                        <td class="koordinat-metni">26,302883749461</td>
+                                        <td>1015</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,435792045876</td>
+                                        <td>İzmir`in Kordonboyu Gündoğdu Meydanında bulunan Cumhuriyet Ağacı; Cumhuriyetin Kuruluşunun 80. Yılı nedeniyle İzmir Büyükşehir Belediyesi tarafından yaptırılmış ve 2003 yılında açılmıştır. Projesi Ersen Gürsel`e ait olan bu heykel; Kurtuluş Savaşında Atatürk ve süvarileri simgelemekte, kaidesine ise tüm cumhuriyet tarihi işlenmiş olarak yer almaktadır.</td>
+                                        <td>21</td>
+                                        <td>ALSANCAK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Cumhuriyet Ağacı</td>
+                                        <td class="koordinat-metni">27,139393100049</td>
+                                        <td>ATATÜRK</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,424415203092</td>
+                                        <td>Behçet hastalığını tanımlayan Prof. Dr. Ömer Behçet Uz (1 Ocak 1893 - 19 Mayıs 1986), Türk tıp doktoru ve 1931- 1941 yılları arasında İzmir Belediye Başkanlığı ve sonradan iki dönem Sağlık Bakanlığı yapmış devlet ve hizmet adamı. ...</td>
+                                        <td>21</td>
+                                        <td>MİMAR SİNAN</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Doktor Behçet UZ Büstü</td>
+                                        <td class="koordinat-metni">27,143607903924</td>
+                                        <td>9 EYLÜL</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="kuleanitveheykeller-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Tarihi Yapılar -->
+                <div class="kategori-kart altin-tema" id="tarihiyapilar-karti" onclick="kartGosterGizle('tarihiyapilar')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/tarihiyapilar.svg" alt="Tarihi Yapılar İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Tarihi Yapılar</h3>
+                            <p>Tarihi köşkleri, camileri, kiliseleri ve binaları gör.</p>
+                            <span class="kategori-etiketi">203 Yapı</span>
+                        </div>
+                    </div>
+
+                    <!-- Tarihi Yapılar Veri Tablosu -->
+                    <div id="tarihiyapilar-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Tarihi Yapılar Verileri</h4>
+                            <div id="tarihiyapilar-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="tarihiyapilar-ilce-secici">İlçe Filtresi:</label>
+                                <select id="tarihiyapilar-ilce-secici" onchange="filtrele('tarihiyapilar')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="tarihiyapilar-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="tarihiyapilar-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('tarihiyapilar')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tarihiyapilar-tablo-govdesi">
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>2</td>
+                                        <td class="koordinat-metni">38,420947099725</td>
+                                        <td>Abdullah Efendi Camisi'nin inşa kitabesi günümüze ulaşamadığı için ne zaman ve kim tarafından yaptırıldığı maalesef bilinemiyor. Ancak 1773 yılına ait bir kayıt, caminin Hacı Osman Efendi evkafına bağlı olduğunu ve hariminde bir de medrese bulunduğunu gösteriyor. Bu nedenle en geç 18. yüzyıl ortalarında inşa edildiğini söylemek mümkün. Caminin onarımları 1890-1891, 1951 ve son olarak 2005 yıllarında yapılmış. İlk onarımını Abdullah Efendi adında bir hayırsever, ikincisini de mahalle sakinleri yaptırmış. Avlu kapısı üzerinde bulunan tamir kitabesinde Hicri 1308 (Miladi 1890-1891) tarihi yazılı. Tek minareli, üzeri ahşap çatılı ve örtülü, moloz taştan yapılmış olan Abdullah Efendi Camisi, onarımlar sonrasında ciddi bir değişikliğe uğrayarak günümüzdeki görünümünü almış.</td>
+                                        <td>21</td>
+                                        <td>FAİK PAŞA</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Abdullah Efendi Camii</td>
+                                        <td class="koordinat-metni">27,145469284529</td>
+                                        <td>1277</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>28</td>
+                                        <td class="koordinat-metni">38,409296155399</td>
+                                        <td>1850'li yıllarda inşa edilen tarihi kilise Rum Ortodoks cemaati tarafından uzunca yıllar kullanılan ancak rivayetlere göre büyük İzmir yangını sırasında hasar gören ve kullanılamaz hale gelen Karataş'taki Yanık Kilise diye anılıyor.. Yığma taş, tuğla ve mermer kullanılarak inşa edilen tarihi tescilli yapı o günlerden bu yana bir türlü restore edilemezken, kiliseden geriye ise sadece orijinal kapı kemeri ile Papazın evinin kalıntıları ile birkaç mermer basamak kalmıştı.
+                                            Karataş’ın 150 yıllık tarihinde ilk defa bir çocuk kütüphanesine kavuşması çocuklarımızın geleceğe daha aydınlık ve güvenle bakmasını sağlayacağı gibi yemyeşil parkında özgürce oyunlar oynayarak sosyal ve psikolojik olarak gelişimlerine yardımcı olacaktır. Her şeyden önce cevrede yaşayan çocuklarımızın apartman dairelerinde hapis olmuş hayatlarına son verecektir bu kütüphane ve park.
+                                            Restorasyon sonunda amaca uygun olarak yapılan kütüphane bilinmeyen bir sebeple kapatıldı. Şu an YANIK KİLİSE –KÜTÜPHANE kapalı olarak beklemektedir.</td><td>21</td><td>BARBAROS</td><td>-</td><td class="kalin-metin">Agia Paraskevi Kilisesi ( Yanık Kilise )</td><td class="koordinat-metni">27,122099373241</td><td>339</td></tr>
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>16</td>
+                                        <td class="koordinat-metni">38,423923874367</td>
+                                        <td>Tepecik Şehit Fazıl Bey ilköğretim okulu,eskiden Agios Konstantinos & Eleni Rum Ortodoks kilisesi idi. Yeri kabaca okul avlusunda olmalıdır. 1862 yılında yapılmış kilise zamanla yıkılmış sadece eski kilise duvarları ile bahçe duvarları ayakta kalmış, bazı kalıntılar üzerine ŞEHİT FAZIL BEY OKULU inşa edilmiştir.</td>
+                                        <td>21</td>
+                                        <td>HİLAL</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Agios Konstantinos & Eleni Rum Ortodoks Kilisesi</td>
+                                        <td class="koordinat-metni">27,157617709437</td>
+                                        <td>1215</td>
+                                    </tr>
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,419592385483</td>
+                                        <td>MS 2. yüzyılda yaşamış olan Aristeides, Smyrna'da çok sayıda hamam ve gymnasium yapısı bulunduğundan ve insanın bu güzel hamamlardan hangisinde yıkanacağını bilemediğinden söz eder. Günlük yaşamın içinde önemli bir yeri olan hamamlar, Romalılar ve İzmirliler tarafından özellikle öğleden sonraki saatlerde kullanılmaktaymış.
+                                            Tarihçe
+                                            Aristides'in sözünü ettiği çok sayıdaki hamam yapısından, kazı çalışmaları sonucunda bugüne kadar ancak ikisine ulaşılabilmiş. Bunlardan Basmane mevkiinde tespit edilen hamamın kalıntıları çok az bilgi vermekte.
+                                            İkinci hamam ise bulunduğunuz yer olan Smyrna Agorası'nın kuzeybatı bölgesi. Hamam, antik kentin plan anlayışına göre, antik Agora Kuzey Cadde'nin Bouleuterion Caddesi ile kesiştiği noktada inşa edilmiş. Hamamın Agora'ya ve limana yakınlığı, kentin en işlek hamamlarından biri olduğunu gösteriyor.
+                                            Bu noktada bulunan sinema ve diğer yapılar yıkıldıktan sonra ortaya çıkan birbirine paralel iki büyük kemer kalıntısı, hamamın merkezi taşıyıcı sisteminin parçalarıymış. Yapılan arkeolojik kazılarla bu büyük hamamın bugün için ancak sıcaklık ve ılıklık bölümleri ortaya çıkarılabilmiş. Taban altından ısıtma sisteminin iki ocak ile beslendiği tespit edilmiş. Hamamın mekân ilişkileri ve fonksiyonları önümüzdeki yıllarda yapılacak kazı ve araştırmalarla açıklığa kavuşacak.
+                                            Hamam yapısının en dikkat çekici özelliği, hamamın alttaki tonozlu galerilerin üzerine inşa edilmiş olması. Bu galerilerden ikisi tespit edilebilmiş. Anlaşıldığı kadarıyla yapının mimarları araziyi teraslayarak hamam için düz bir alan elde etmek üzere bu alt yapıyı oluşturmuş. Oluşturulan galerilerin sarnıç, yüklük ve barınma gibi ihtiyaçlar için kullanıldığı fikri de değerlendirilmekte.</td>
+                                            <td>21</td>
+                                            <td>NAMAZGAH</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Agora Roma Hamamı</td>
+                                            <td class="koordinat-metni">27,137584742654</td>
+                                            <td>EŞREFPAŞA</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KARŞIYAKA</td>
+                                        <td>22</td>
+                                        <td class="koordinat-metni">38,457600734192</td>
+                                        <td>Kaal Kadoş Sinagogu olarak da bilinir. Kaal Kadoş Havrası, Yahudi cemaatinin Kemeraltı yerleşimi dışına yayılmaları sonucunda Karşıyaka’ya yerleşen Yahudilerin ibadet mekânı olarak Alaybey’de inşa edilmiştir.
+                                            XX. yüzyılda Yahudilerin Kemeraltı dışında yerleşmeler kurmaları ile Alaybey’de yaptırılmış olan bu havra sefared havralarından olmadığı için Karataş’taki Beit İsrail havrası gibi İtalyan etkisi ile kilise planlı inşa edilmiştir. Tevyası çift olup; he kal duvarında tora dolabıyla bütünleşerek bir yarı açık mekân niteliğini almış, yerden iki basamak yükseltilmiş bir platformun üzerinde yer almaktadır. Havranın iç mekânı bir bütün olarak düşünülmüş mekânı dokuz parçaya bölen sütunlar inşa edilmemiştir. Tavan süslemesiz ve düz olan ahşap rabıtalarla kaplanmıştır. Yapının iç mekânı son derece sade, bezemesiz ve sefared havralarında olmadığı kadar ışıklıdır. Yapı yığma taş olarak inşa edilmiştir. Tavan döşemeleri ahşap olup, yapının çatısı ahşap konstrüksiyondur. Zemin kaplamaları karo mozaiktir. Yapı güzel bir avlunun içinde yer almaktadır. Havranın avlu duvarları Kemeraltı’nda bulunan havralarda olduğu gibi masif ve yüksek inşa edilmeyip bahçe duvarı niteliğinde göz hizasının altından geçen masif taş duvarlardır.
+                                            Günümüzde Karşıyaka Belediyesi tarafından konservatuar işlevi kazandırılan bu yapının ibadet yapılan ana mekânı dışında kalan yerleri birtakım ekler yapılarak değişikliğe uğratılmıştır. Ana mekân müzik eğitimi verilen, konserlerin yapıldığı salon olarak işlevlendirilmiştir. Tevyanın platformu sahne olarak kullanılmaktadır. Havranın girişine daha alçak bir yapı ilave edilerek, ıslak hacimler bu kütle içinde çözülmüştür. Ana mekânda bir değişiklik yapılmadığı için havranın plan şeması, oturma sıraları, tevyası, tora dolabı ve mekân içindeki süslemeleri özgündür.</td>
+                                            <td>20</td>
+                                            <td>TUNA</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Ahavat Şalom (Kaal Kadoş) Sinagogu</td>
+                                            <td class="koordinat-metni">27,123424504461</td>
+                                            <td>1685</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>TİRE</td>
+                                        <td>11</td>
+                                        <td class="koordinat-metni">38,083504794276</td>
+                                        <td>Bu türbenin kitabesi bulunmadığından kime ait olduğu kesinlik kazanamamıştır. Halk arasında Alamadan Türbesi olarak tanınmakta olup, Alamadan sözcüğünün ne anlama geldiği anlaşılamamıştır. Bu sözcüğün Alemeddin veya Alaeddin isimlerinden bozulmuş olduğu da düşünülmektedir.Türbe moloz taştan, 6.95x735 m. ölçüsünde kare planlı bir yapı olup, üzeri sekizgen bir kasnak üzerine oturtulmuş dilimli, pandantifli bir kubbe ile örtülmüştür. Türbenin girişi doğu cephesinde olup, dikdörtgen ve düz atkılı bir kapıdan içeriye girilmektedir. Bu kapının atkı ve söveleri antik çağa ait bir yapıdan buraya getirilmiş mermerlerdir. Türbenin içerisi 5.05x5.45 m. ölçüsünde olup, tamamen sıvanmış, kuzey, güney ve batı kenarlarındaki üç pencere ile aydınlatılmıştır. Türbe içerisinde kime ait olduğu bilinmeyen iki mezar bulunmaktadır. Bu mezarlara başka yerlerden getirilmiş baş ve ayakucu taşları dikilmiştir.</td>
+                                        <td>997</td>
+                                        <td>KETENCİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Alamadan Dede Türbesi ve Haziresi</td>
+                                        <td class="koordinat-metni">27,726391477803</td>
+                                        <td>2.ALAMADAN</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>26</td>
+                                        <td class="koordinat-metni">38,419176202265</td>
+                                        <td>İzmir'de yüzyılı aşkın süredir hizmet veren Şekerci Ali Galip Efendinin 1950'li yıllarda kullandığı Eski Çikolata Fabrikası Havralar Bölgesi'nde yer alıyor. Günümüzde restorasyonu TARKEM tarafından yürütülen çikolata fabrikası, restorasyonun tamamlanmasının ardından gastronomi, çikolata müzesi, mutfak sanatları, tasarım ve sanatın her türlü etkinliğine ev sahipliği yapacak bir merkez olarak konumlanacak.</td>
+                                        <td>21</td>
+                                        <td>GÜZELYURT</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Ali Galip Eski Çikolata Fabrikası (AL-GA)</td>
+                                        <td class="koordinat-metni">27,13615448128</td>
+                                        <td>926</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>18</td>
+                                        <td class="koordinat-metni">38,420995009518</td>
+                                        <td>Şu anda bulunduğunuz yerde, İzmir'de Yahudi cemaatinin en önemli okulu olan Alliance Israelite Universelle'in erkek okulu 1873, kız okulu ise 1878 yılında eğitime başlamış.
+                                            Alliance Israelite Universelle, zor koşullar altında mücadele eden Yahudi cemaatinin sosyal ve ekonomik kalkınmasını sağlamak ve Yahudiler arasındaki bölgesel farklılıkları kaldırmak amacıyla 1860 yılında Paris'te kurulmuş. Erken evliliklerden doğan aşırı nüfus artışı, cehalet ve işsizlik sorunlarının tek çözüm yolunun meslek eğitimi veren okullar olduğuna karar verilmiş.
+                                            1862 yılından itibaren başta Bağdat, Edirne, İstanbul, İzmir olmak üzere, Yahudi Cemaatlerinin yaşadığı kentlerde ardı ardına çıraklık okulları, ziraat okulları ve modern okullar açılmaya başlanmış. Hahamlar modern eğitimin çocukları geleneksel değerlerden uzaklaştıracağını düşündükleri için buna karşı koymuşsa da hahambaşı onları ikna edebilmiş.
+                                            19. yüzyıl sonlarında erkek okulunda çoğu herhangi bir bedel ödemeyen yaklaşık 400 öğrenci bulunuyormuş. Kız okulunda ortalama 300 öğrenci bulunuyor, genel eğitim yanında temel dersler Fransızca, bunun yanı sıra İbranice, Türkçe ve Yunanca öğretiliyormuş. 1884 yılında kız öğrencilere Jeunnes Filles adında bir atölye açılarak el becerileri ve sanat eğitimi veriliyor, halı dokumasını öğretmek için Uşak'tan ustalar getiriliyormuş.
+                                            Halit Ziya Uşaklıgil buradan 'İzmir Alliance Okulu'nun pek çok öğretmeni, eğitimlerini Paris üniversitelerinde tamamlamış; işlerine âşık, zeki ve soydaşlarına faydalı olma tutkusuyla yanan gençlerdi' diye bahsetmiş.
+                                            Cumhuriyet döneminde eğitim faaliyetini önce Musevi Keçeciler Erkek Mektebi adıyla, daha sonra da Özel Piri Reis Anaokulu ve İlkokulu olarak devam ettirmiş. Okul 1998'de Saint Joseph'le birleştirilerek kapatılmış. Binanın bahçesi bir süre otopark olarak kullanılmış. Günümüzde bina boş durumda.</td><td>21</td><td>YENİGÜN</td><td>-</td><td class="kalin-metin">Alliance Mektebi (Alliance İsraelite Universelle)</td><td class="koordinat-metni">27,137749689234</td><td>1307</td></tr>
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>1</td>
+                                        <td class="koordinat-metni">38,436169278782</td>
+                                        <td>1925 - Mayıs 2007 tarihleri arasında Başkonsolosluk İzmir`in sahil kenarı Alsancak semti, Kordon da bulunmaktaydı.
+                                            Önceki bina, Smyrna`nın büyük kısımlarını yerle bir eden 13/14 Eylül 1922 tarihlerindeki büyük yangında yok olmuştu. Bütün Konsolosluk binası ve arşiv telef olmuş, ve Alman Protestan Kilisesi, papazın evi ile birlikte, Kız Okulu`nun, yetimhanenin ve Kaiserswerther hasta bakıcıların konutu yanmıştır.
+                                            Yeni Başkonsolosluğun ilk makam sahibi 1924 yılında Başkonsolos Wilhelm Padel idi. Bereket ki, Başkonsolosluğun geçici konaklama olarak kullanabileceği kiralık bir konut bulabilmişti. Sonraki yıllarda devlet bugüne dek kullanılan ve sahilin en güzel konutu olarak bilinen binanın tümünü satın almıştı. Söz konusu bina Hollanda, İtalya ve Rusya dış temsilciliklerinin hemen civarında bulunmaktaydı. Ön bina ve yan cepheden oluşan taş eve 14 Temmuz 1925 taşınılmış ve bir yıl sonra evin arka kısmına ek bina yaparak bugünkü görüntüsüne kavuşulmuştur. Federal devlete ait olan kançılarya o esnada koruma altına alınmıştır.
+                                            21 Mayıs 2007 tarihinde Başkonsolosluk İzmir Balçova da bulunan ve ziyaretçisi çok olan bir dış temsilciliğine uygun olan modern bir konuta taşınmıştır.</td>
+                                            <td>21</td>
+                                            <td>ALSANCAK</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Alman Konsolosluğu</td>
+                                            <td class="koordinat-metni">27,140964708722</td>
+                                            <td>CUMBALI</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>1</td>
+                                        <td class="koordinat-metni">38,437103497038</td>
+                                        <td>21. yy.’a taşınan az sayıdaki eğitim kurumundan Alsancak İtalyan (Kız) İlkokulu (1892). Ivrea rahibeleri tarafından yönetilen ve Alsancak’ta yaşayan İtalyan işçilerin çocukları için açılmış bir kreş Scuola d’Ivrea</td>
+                                        <td>21</td>
+                                        <td>ALSANCAK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Alsancak İtalyan Anaokulu</td>
+                                        <td class="koordinat-metni">27,144002119801</td>
+                                        <td>1454</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="tarihiyapilar-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Tarihi Su Yapıları -->
+                <div class="kategori-kart koyu-mavi-tema" id="tarihisuyapilari-karti" onclick="kartGosterGizle('tarihisuyapilari')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/tarihisuyapilari.svg" alt="Tarihi Su Yapıları İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Tarihi Su Yapıları</h3>
+                            <p>Kemerler, su kemerleri ve tarihi su kaynaklarını keşfet.</p>
+                            <span class="kategori-etiketi">56 Su Yapısı</span>
+                        </div>
+                    </div>
+
+                    <!-- Tarihi Su Yapıları Veri Tablosu -->
+                    <div id="tarihisuyapilari-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Tarihi Su Yapıları Verileri</h4>
+                            <div id="tarihisuyapilari-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="tarihisuyapilari-ilce-secici">İlçe Filtresi:</label>
+                                <select id="tarihisuyapilari-ilce-secici" onchange="filtrele('tarihisuyapilari')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="tarihisuyapilari-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="tarihisuyapilari-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('tarihisuyapilari')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tarihisuyapilari-tablo-govdesi">
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>12</td>
+                                        <td class="koordinat-metni">38,414237194657</td>
+                                    <td>Damlacık Semtinde Ali ağa Cami haziresinin 845 sokağına bakan avlu duvarında yer almaktadır. Bu semt, caminin banisinden dolayı 'Ali Ağa Mahallesi' diye de anılmaktadırÇeşmenin kitabesi yoktur. Ali ağa
+                                        Tarihçe
+                                        Cami'nin son cemaat yerinde ve giriş kapısının sağ yanındaki inşa kitabesinde bir medrese ve çeşmenin varlığından söz edilmektedir.</td>
+                                        <td>21</td>
+                                        <td>ODUNKAPI</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Ali Ağa Çeşmesi</td>
+                                        <td class="koordinat-metni">27,130448428054</td>
+                                        <td>845</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,420679487889</td>
+                                        <td>'Anıt ağaç' olarak tescillenmiş bir çınarın altında yer alır Altınpark Çeşmesi.
+                                            Tarihçe
+                                            Çeşmenin kim tarafından ve ne zaman yapıldığı bilinmiyor. Ancak, düzenleme ve süsleme özellikleri nedeniyle 19. yüzyılda inşa edildiği düşünülmekte. Tarihi çeşmenin orijinal halini gösteren fotoğrafa Ahmet Piriştina Kent Arşivi ve Müzesi'nde ulaşılmış. Fotoğrafta iki katlı olduğu görülen çeşmenin başka bir yerden buraya taşındığı anlaşılıyor. Üst bölümü günümüzde artık yokken, çeşmenin başlığını yanı başında görmek mümkün.
+                                            Çeşmenin ön ve yan cepheleri mermerle, arka cephesi kaba yonu taşıyla yapılmış. Yan cephelere göre daha hareketli tasarlanan ön cephede bitkisel süslemeli bir gülbezek, köşelerinde ise ikişer kartuşla hareketlendirilmiş gömme ayaklar bulunuyor.</td>
+                                            <td>21</td>
+                                            <td>ALTINORDU</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Altınpark Çeşmesi</td>
+                                            <td class="koordinat-metni">27,143965761775</td>
+                                            <td>967</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>19</td>
+                                        <td class="koordinat-metni">38,421182903767</td>
+                                        <td>Dıştan görünümü büyük bir depolu çeşmeye benzeyen hatta bir zaman çeşme diye de kullanılan yapı hakkında yeterli bilgiye ulaşılamadı. 2021 yılı restorasyon gördükten sonra şimdiki görünümünü aldı.
+                                            AYAZMA :Hıristiyanlık’ta bilhassa Ortodoks (Doğu hıristiyanları) topluluğunda su çıkan çeşitli yerlere (kuyu, kaynak, pınar) bir aziz veya azizenin adı verilerek buralar onun mânevî koruyuculuğuna bırakılmıştır. Halk genellikle bu suların, himayesinde bulundukları aziz veya azize sayesinde insanlara yardımcı olduklarına, bilhassa mûcizevî tedaviler yaptıklarına inanırdı. Ayazmalar onların hassa ve güçlerine inananlar tarafından her zaman ziyaret edilmekle beraber Ortodoks takviminde o ayazmaya adını veren aziz veya azizenin yortu gününde çok kalabalık bir cemaate açık olur ve bütün bir gün ayazmanın önünde geçirilirdi. Bu sırada burada büyük bir dinî âyin de yapılırdı. Suyunun şifalı olduğuna inanılan bazı ayazmaların hıristiyanlarla birlikte müslümanlarca da ziyaret edildikleri ve onların suyundan bazı dertlere şifa umulduğu bilinmektedir.</td>
+                                            <td>21</td>
+                                            <td>ETİLER</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Aziz Vukolos Ayazması</td>
+                                            <td class="koordinat-metni">27,147388372007</td>
+                                            <td>1281</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,418707764416</td>
+                                        <td>Başdurak Cami Şadırvanı, caminin avlusunun dışında, avlunun doğusunda bulunuyor. Cami ile birlikte yaptırıldığı ve onarıldığı düşünülen şadırvanı da 17. yüzyıla tarihlendirmek mümkün.
+                                            Altıgen planlı şadırvan, etrafında altı sütunun desteklediği külah ile örtülmüş. Saçağın iç ve dış kısmını, yapraklar arasına işlenmiş çiçek motiflerinden oluşan bitkisel bezeme kuşağı dolaşmakta. Şadırvanın üst örtüsünde, dikdörtgen şeklindeki kartuşların içerisinde rumiler görülüyor. Kartuşlar arasında kalan köşelerde ve külahın iç yüzeyinde, dilimlerin alt kısmında, kabartma tekniğinde, kıvrımlı soyut yaprak motifleri işlenmiş. Şadırvanın su haznesi, madeni, kubbemsi bir örtüyle kapatılmış. Mermer malzemeden inşa edilen şadırvanın halen suyu akıyor.
+                                            Başdurak Cami Şadırvanı'nın son onarımı cami ile birlikte, 2017 yılında İzmir Ticaret Odası tarafından gerçekleştirilmiş.</td>
+                                            <td>21</td>
+                                            <td>KONAK</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Başdurak (Başoturak) Cami Şadırvanı</td>
+                                            <td class="koordinat-metni">27,133555019155</td>
+                                            <td>873</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,418296221506</td>
+                                        <td>Çeşmenin önüne kurulan sabit tezgâh nedeniyle çeşme görünmez haldedir. Mermer blok halinde duvara sabitlenmiş çeşmenin üstünde sola bakan ay yıldız motifi vardır. 
+                                            Bu motifin altında: 
+                                            “Bismillahirrahmanirrahim /
+                                            Berber Zade Mehmet Efendi /
+                                            Vakfıdır Mütaahhit Sait Tuşkar
+                                            Tamir Ettirmiştir. /
+                                            30.8.1956.” yazmaktadır. 
+                                            Bu yazıda çeşmenin Berberzade Mehmet Efendi Vakfı tarafından yaptırıldığı, 30.8.1956 yılında Sait Tuşkar tarafından tamir ettirildiği belirtilmektedir. 
+                                            Çeşmenin su akarı körlenmiş, üzeri beton ile sıvanmış durumdadır.</td>
+                                            <td>21</td>
+                                            <td>KESTELLİ</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Berberzade Çeşmesi</td>
+                                            <td class="koordinat-metni">27,13348016994</td>
+                                            <td>KESTELLİ</td>
+                                        </tr>
+                                        
+                                    <tr>
+                                        <td>BEYDAĞ</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,066312889438</td>
+                                        <td>-</td>
+                                        <td>993</td>
+                                        <td>BEYKÖY</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Beydağ Şelale</td>
+                                        <td class="koordinat-metni">28,209666635298</td>
+                                        <td>KUVAYİ MİLLİYE YOLU</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>ÖDEMİŞ</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,25377683262</td>
+                                        <td>-</td>
+                                        <td>998</td>
+                                        <td>BİRGİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Birgi Bıçakçızade Çeşmesi</td>
+                                        <td class="koordinat-metni">28,063726610988</td>
+                                        <td>ŞEHİT GÜROL MADAN</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>ÖDEMİŞ</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,260446058547</td>
+                                        <td>-</td>
+                                        <td>998</td>
+                                        <td>BİRGİ</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Birgi Su Kemeri</td>
+                                        <td class="koordinat-metni">28,068190296925</td>
+                                        <td>İMAM-I BİRGİVİ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,413685955073</td>
+                                        <td>20 adet dörtgen planlı fil ayak ve 15 payanda tarafından taşınan kemerli ve tonozlu üst örtüye sahip sarnıç, andezit ana kayaya oyularak, Geç Bizans Döneminde inşa edilmiştir. Oyulan andezit anakayanın sızdırmasını engellemek için önüne moloz taş duvarlar inşa edilmiş, sarnıç tabanı ve duvarları da tuğla kırıklı harç ile sıvanmıştır. Zemini kenarlardan merkeze doğru eğimlendirilmiştir.  Sarnıcın 2650 m³e kadar su depolama kapasitesine sahip olduğu, bu durumda da 14.000-15.000 civarında kişinin ihtiyacını karşılayabilecek durumda olduğu hesaplanmıştır.  Sarnıcın kuzey duvarı üzerinde temizlik, onarım v.b. nedenlerle kullanılan merdivenli bir giriş yer almaktadır.</td>
+                                        <td>21</td>
+                                        <td>KADİFEKALE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bizans Sarnıcı</td>
+                                        <td class="koordinat-metni">27,146003581435</td>
+                                        <td>RAKIM ELKUTLU</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>SELÇUK</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">37,95068787737</td>
+                                        <td>St. Jean (Aziz Yuhanna) Takip Kapısının doğusundan başlayıp ilçe içinde ve özellikle istasyon çevresinde sağlam olarak kalmış olan Bizans sukemerleri, Şirince Boğazında devam etmekte ve kuzeye doğru yönelmektedir. Bunlar, Belevi ile Selçuk arasındaki Pranga mevkii doğusundaki su kaynaklarından sağlanan içme suyunu, Selçuk Ayasuluk Tepesindeki Bizans dönemi yerleşimine ve Ortaçağın Hac merkezi olan St. Jean Kilisesine ulaştırıyordu. İstasyon çevresinde 15 m. yükseklikte sağlam kalabilen su kemerlerinin ayaklarında, Efes ve Artemisiondan getirilen devşirme mermer bloklar, düzeltilerek kullanılmıştır. Bunlar arasındaki Arkaik döneme ait İon sütun başlıkları önemlidir (Selçuk Efes Müzesi, Büyük Avlu). Üstteki kemerlerde ise tuğla kullanılmıştır. Su kemerlerinin Ayasuluk Tepesine ulaştığı yerde (Takip Kapısının doğu kısmında), büyük boyutlu bir su deposu veya samıcı son yıllarda kazılarak ortaya çıkarılmış ve restore edilmiştir. Kemerli ve tonozlu bir üstyapıya sahip olan su deposunda da Efesten getirilmiş yivli sütunlar ve is 2. yy ortasına ait Kompozit düzenli sütun başlıkları kullanılmıştır.</td>
+                                        <td>10</td>
+                                        <td>İSA BEY</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bizans Su Kemeri ve Sarnıç</td>
+                                        <td class="koordinat-metni">27,371862374141</td>
+                                        <td>NAMIK KEMAL</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="tarihisuyapilari-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Tarihi Çarşı ve Hanlar -->
+                <div class="kategori-kart mor-tema" id="tarihicarsivehanlar-karti" onclick="kartGosterGizle('tarihicarsivehanlar')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/tarihicarsivehanlar.svg" alt="Tarihi Çarşı ve Hanlar İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Tarihi Çarşı ve Hanlar</h3>
+                            <p>Tarihi çarşıları, hanları ve ticaret merkezlerini gör.</p>
+                            <span class="kategori-etiketi">40 Çarşı/Han</span>
+                        </div>
+                    </div>
+
+                    <!-- Tarihi Çarşı ve Hanlar Veri Tablosu -->
+                    <div id="tarihicarsivehanlar-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Tarihi Çarşı ve Hanlar Verileri</h4>
+                            <div id="tarihicarsivehanlar-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="tarihicarsivehanlar-ilce-secici">İlçe Filtresi:</label>
+                                <select id="tarihicarsivehanlar-ilce-secici" onchange="filtrele('tarihicarsivehanlar')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="tarihicarsivehanlar-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="tarihicarsivehanlar-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('tarihicarsivehanlar')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tarihicarsivehanlar-tablo-govdesi">
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>228</td>
+                                        <td class="koordinat-metni">38,418731093986</td>
+                                        <td>Tarihi Kemeraltı Çarsısındaki 18inci Yüzyıldan kalma Abacıoğlu Hanı, Konak Belediyesinin restorasyonunun ardından turizmin en gözde mekanlarından biri haline gelmiştir. İzmirli girişimciler tarafından Lesmire adıyla işletmeye açılan han, taş işlemeli kafeleri, restoranı, şarap evi, Rum meyhanesi, nargile salonu, fasıl geceleri ile hem İzmirlilere hem turistlere hizmet vermektedir. Abacıoğlu Hanı 3000 metrekare kapalı alanı, 1200 metrekare avlusuyla Türkiyenin sayılı turistik mekanlarından biridir.  
+                                            İçine girdiğinizde ağaçlı geniş avlusunu ve bu avluyu çevreleyen iki katlı renkli mekânlarını göreceksiniz. Mekânlar içten ahşap döşemelerle iki kat haline getirilmiş. Sağdaki mekânların her birinin üzeri ayrı bir kemer çatı ile örtülüyken, soldakiler tek ve düz bir çatı tarafından kapatılmış. Hanın yapımında düzgün kesme taş, kaba yonu taş ve tuğla kullanılmış.
+                                            Kesin inşa tarihini bilmesek de vakıf kayıtlarına göre 18. yüzyıl başlarında Abacızade Hacı Ahmet Efendi'nin oğlu Hacı Mustafa Ağa tarafından yaptırılmış. Yine bu kayıtlarda hanın dokuz odalı ve yedi alt mahzenli bir han olduğundan bahsedilmişse de günümüze yalnızca kuzeydoğu ve güneybatı kanatları kalmış.
+                                            Abacıoğlu Hanı'nın bir yanında Merzifonlu Hanı, diğer yanında Rum Kilisesi mahzeni ve avlusu bulunuyormuş. O zamanlar hanın arka kesiminde avluyu kapatan bir duvar veya dükkânlar olmadığından, buradaki Musevi mahalleleriyle iç içe, avlusuna doğrudan girilebilen bir hanmış.
+                                            Bir dönem balcıların yoğun olduğu, bir dönem de sebze ve meyve hali olarak kullanıldığı olmuş. Akşamüstü saatlerinde at arabaları ve develerle mallar getirilir, onları getiren kişiler ise hanın üst katında konaklarmış. Han, bir süre çevre ilçelere yolcu ve yük taşıyan motorlu araçlar için hareket merkezlerinden biri olarak da kullanılmış.
+                                            Abacıoğlu Hanı'nın Konak Belediyesi tarafından gerçekleştirilen restorasyonu 2007 yılında tamamlanmış. Bu restorasyon çalışmasıyla aynı yıl içinde 'Tarihe Saygı Yerel Koruma Ödülü'ne ve dünya çapında en önemli mimari yarışmalardan biri sayılan 'Philippe Rotthier Avrupa Mimarlık Yarışması'nda en iyi 30 mimari yapı arasına girerek ödüle layık görülmüş.
+                                            Günümüzde, Abacıoğlu Hanı'nın içerisinde 1920'li yıllardan beri babadan oğula ticaret yapmayı sürdüren esnafın dükkânlarının yanı sıra hanın atmosferinin tadını çıkarabileceğiniz restoran ve kafeler bulunuyor.</td>
+                                            <td>21</td>
+                                            <td>GÜNEŞ</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Abacıoğlu Hanı</td>
+                                            <td class="koordinat-metni">27,134420213372</td>
+                                            <td>ANAFARTALAR</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>41</td>
+                                        <td class="koordinat-metni">38,420657762119</td>
+                                        <td>Bulunduğunuz bölge, kentin iç limanının 1765 yılından itibaren doldurulmaya başlamasıyla oluşmuş. Ve bu bölgeye birçok han inşa edilmiş. İşte bu hanlardan biri de Abdurrahman Hanı. Bugünkü yorgun görüntüsü sizleri yanıltmasın. Görkemli yüksek tonozuyla* ziyaretçilerini etkisi altında bırakan bir hanmış önceleri.
+                                            Han girişinin hemen üstünde yer alan pencere açıklığı içinde bir kitabe yer alıyormuş. Kitabenin üst tarafında, içinde Osmanlıca 'maşallah' yazılı bir damla motifi, motifin hemen altında ise 'sene Muharrem 1217' (1802) yazısı bulunuyormuş. Belirtilen bu tarihin, hanın inşa tarihi olduğu tahmin edilmekte.
+                                            Dikdörtgen bir plana sahip olan Abdurrahman Hanı, düzgün kesme taş, kaba yonu taş ve tuğla kullanılarak inşa edilmiş. Üstündeki kemerli pencerelerle aydınlanan bir koridoru ve bu koridorun iki yanında sıralanmış odaları bulunuyor. Odaların her biri, koridora bir kapı ve yanındaki bir pencereyle açılmakta.
+                                            Çeşitli zamanlarda yapılan tadilatlar, hanı kısmen de olsa orijinal yapısından uzaklaştırmış. Orijinalinde her iki yanında yedişer mekân bulunurken, günümüze bu mekânlardan ancak iki tanesi gelebilmiş; diğerlerinin yerlerini yeni yapılar almış.
+                                            Arasta tipinde yapılmış olan bu handa, daha çok ihracatla uğraşan tüccarlar bulunuyormuş. Günümüzde ise çeşitli perakende ve toptan ürünün satışının ve depolamanın yapıldığı bir yer olarak kullanılıyor.
+                                            Kemerlerin bir araya gelmesiyle oluşturulan, genellikle tavan örtüsü olarak işlev gören yapı parçasıdır.</td>
+                                            <td>21</td>
+                                            <td>KONAK</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Abdurrahman Hanı</td>
+                                            <td class="koordinat-metni">27,133329764438</td>
+                                            <td>876</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>27</td>
+                                        <td class="koordinat-metni">38,419914316018</td>
+                                        <td>Havra Sokağı'nda uzun yıllardır saklı kalmış Akın Pasajı'ndasınız. Kemerli girişindeki kilit taşına işlenmiş üzüm ve asma yaprağı, bir zamanlar şarap üretimi ve ticaretinin yapıldığı pasajın adeta simgesi olmuş. Yakın tarihte ise daha çok giysi ve ayakkabı satışının gerçekleştiği dükkanlar yer almış içinde.
+                                            Tarihçe
+                                            'İlk kez Havra Sokağı'nda ve Meyhane Boğazı denilen bölgede açılan sıra meyhaneler, tam anlamıyla şarabın ve rakının en güzelinin bardak bardak içildiği, envai çeşit mezelerin bulunduğu meyhanelerdi. İlk başlarda Müslüman İzmirlilerin gizli gizli uğradıkları bu mekânların ilk müdavimleri genellikle Kemeraltı'nın gayrimüslim sakinleriydi.' diye aktarmış Sancar Maruflu.
+                                            Tarihi pasajda, Tarihi Şarap Evi projesi hayata geçirilmek üzere TARKEM tarafından çalışmalar başlatılmış. Havralar Bölgesi için planlanan 'Gurme Sokağı' ve 'İzmir Yahudi Müzesi' projelerinin merkezinde yer alan pasaj, umarız ki eski bir hayali yeniden canlandıracak.</td>
+                                            <td>21</td>
+                                            <td>GÜZELYURT</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Akın Pasajı</td>
+                                            <td class="koordinat-metni">27,136440772915</td>
+                                            <td>927</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>6</td>
+                                        <td class="koordinat-metni">38,419889453802</td>
+                                        <td>Havra Sokağı'na uzanan Albayrak Pasajı, uzun yıllar ayakkabıcılar tarafından kullanılmış. Işıkkent'e ayakkabıcılar sitesinin açılmasıyla birlikte 1990'lı yılların sonunda yavaş yavaş terk edilmeye başlamış, bugün ise bomboş durumda.
+                                            Tarihçe
+                                            Ancak boş da olsalar, dükkânlar eski sahiplerinin izlerini taşımaya devam ediyor. Camlarda hala kunduracı isimleri ile gelen müşterilere bırakılan 'taşındık' notlarını görmek mümkün.
+                                            İyi haber şu ki Albayrak Pasajı'nın ticari ve kültürel kullanımlarla yeniden değerlendirilmesi planlanıyor. Böylelikle, bölgenin eski hareketliliğine kavuşturulmasına da büyük katkı sağlayacağı tahmin ediliyor.</td>
+                                            <td>21</td>
+                                            <td>GÜZELYURT</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Albayrak Pasajı</td>
+                                            <td class="koordinat-metni">27,136030700087</td>
+                                            <td>937</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>264</td>
+                                        <td class="koordinat-metni">38,419232109735</td>
+                                        <td>Yuvarlak kemerli girişinden içeri girenleri saya seslerinin karşıladığı, ayakçıların yapılmakta olan ayakkabıları bir telaş içinde bir dükkândan diğerine taşıdığı bir han düşünün.
+                                            20. yüzyıl başlarında Arap Hanı, ağırlıklı olarak deri ve ayakkabı imalatının ve satışının yapıldığı, içinde birkaç terzinin de olduğu bir hanmış. Burada bir de İbranice yayınlanan Esperansa gazetesinin matbaası bulunuyormuş. Ancak han çok daha eski. 1837 yılına ait İzmir planında Cezayir Hanı adıyla yer alıyor. 1880'li yıllara kadarki kent planlarında da Eski Cezayir Hanı olarak geçiyor. Han, eski iç liman kıyı hattı üzerinde 18. yüzyıl sonlarında, olasılıkla İzmir'i yerle bir eden 1778 depreminden sonra inşa edilmiş olmalı. Orijinal yapısını neredeyse tamamen kaybetmiş olan han, aslında klasik Osmanlı hanlarının büyük ve tipik bir örneği.
+                                            Hanın geniş avlusu üstten kapatılarak çarşı haline getirilmiş. Sadece giriş cephesi iki katlı, avlu kanatları ise tek katlı olarak inşa edilmiş. Avlunun her iki kanadında yedişer dükkân ve girişin üstünde odalar bulunuyormuş. Hanın ikinci katında yer alan bu ahşap tavanlı odalar, yine ahşap tavanlı olan koridora birer kapı ve pencere ile açılmakta. Avlusundaki günümüzde orijinal yapısını tamamen kaybetmiş olan mescit de hanla birlikte inşa edilmiş olmalı.
+                                            Tarihçe
+                                            Hanın avlusu 1930'lu yıllarda çevre ilçelere giden-gelen otobüs ve kamyonlar için garaj olarak kullanılmış. Özellikle 1980'li yıllardan itibaren artmaya başlayan dükkân sayısı günümüzde yüzü aşmış. Arap Hanı, günümüzde daha çok manifaturacılar tarafından kullanılıyor.</td>
+                                            <td>21</td>
+                                            <td>KONAK</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Arap Hanı</td>
+                                            <td class="koordinat-metni">27,134960113577</td>
+                                            <td>ANAFARTALAR</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>URLA</td>
+                                        <td>-</td>
+                                        <td class="koordinat-metni">38,322367598783</td>
+                                        <td>Urla'nın en eski çarşısı Arasta ve en eski pazarı da Malgaca Pazarı'dır. Tarihi boyunca yarımadanın ticari merkezi bu mekânlar olmuştur.</td>
+                                        <td>18</td>
+                                        <td>CAMİATİK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Arasta Çarşısı</td>
+                                        <td class="koordinat-metni">26,767224621925</td>
+                                        <td>MALGACA PAZARI</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BAYINDIR</td>
+                                        <td>23</td>
+                                        <td class="koordinat-metni">38,222671188354</td>
+                                        <td>Bayındır İlçesi, Hacıibrahim Mahallesi, Baştaş Caddesi üzerinde konumlanıyor. Öşür Hanı olarak da bilinen Eski Tekel Hanı, 1869 yılında inşa edildi. Han, kuzey ve giriş cephesi olan doğu cephesinden ters L biçiminde iki katlı olup, güney cephesinde yer alan tek katlı dört sıra mekân ile yapının alt katında U biçimli. Alt katları depo ve ambar olarak kullanılan yapının, üst katı idare ve tüccarların kalmasına yönelik odalardan oluşuyor.
+                                            Cumhuriyetin ilanı sonrası 1929 yılından 1975 yılına kadar Tekel Genel Müdürlüğü tarafından 'Bayındır Tekel Binası' olarak kullanılan yapı, günümüzde kütüphane, kültür merkezi ve kent müzesi işlevi ile kullanılıyor.</td>
+                                            <td>7</td>
+                                            <td>HACI İBRAHİM</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Bayındır Eski Tekel Hanı</td>
+                                            <td class="koordinat-metni">27,644681178229</td>
+                                            <td>BAŞTAŞ</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>68</td>
+                                        <td class="koordinat-metni">38,421462259021</td>
+                                        <td>Kentte ticaretin yoğunlaştığı bölgenin dışında, konutların arasında yer alıyormuş Bıçakçı Han.
+                                            Dikdörtgen planlı olan hanın dar cephesi Kemer Caddesi, diğer adıyla Kervan Köprüsü Caddesi'ne bakıyormuş. Hanın 65 metre uzunlukta ve 10 metre genişliğindeki büyük avlusu kâgir oda grubuna kadar uzanıyormuş. Avlunun sağında ve solunda yer alan kâgir mekânlar halen bulunuyor.
+                                            Bıçakçı Han'ın çevresi, İzmir'in merkez alanlarına erişen ana yol üzerinde olmasında rağmen uzun zaman gelişim gösterememiş. 19. yüzyılın başından itibaren Ege adalarından gelen fakir Rum göçmenler tarafından iskân edilmeye başlamış. Eski bir Türk yerleşim alanına bitişik olan yörede Rum cemaatin desteğiyle yapılan kiliseye verilen Aya Vukla (Aziz Vukolos) ismi, aynı zamanda yeni mahallenin de adı olmuş. Bıçakçı Han'ın karşısında, Basmane Garı'na ulaşan raylarla yol arasında, günümüzde peronlara terk edilmiş küçük bir Türk mezarlığı da yer alıyormuş.
+                                            Kasaba Demiryolu'nun çalışmaya başlamasıyla gelişen yörede filizlenen hanın çevresinde oteller yer almaya başlamış. Bıçakçı Han'da da kervanlar ve kervancılar konaklamış. Kervanlar sonraları İzmir'e gelmez olunca, han 1950'li yıllara kadar kente gelen ve giden malların depolanması amacıyla kullanılmış. Bu arada boşalan odalarının bazılarında düşük gelirli kişi ve ailelerin de konakladığı bir 'aile evi' olarak da değerlendirilmiş.
+                                            Yan tarafında bulunan mekân ve avlunun da sonradan dahil edildiği Bıçakçı Han, günümüzde kullanılmıyor.</td><td>21</td><td>ETİLER</td><td>-</td><td class="kalin-metin">Bıçakçı Han</td><td class="koordinat-metni">27,145448082269</td><td>1270</td></tr>
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>40</td>
+                                        <td class="koordinat-metni">38,420303669862</td>
+                                        <td>İzmir Şadırvanaltı Camisinin yakınında 913, 912 ve 970 numaralı sokaklar arasında bulunan bu hanın kitabesi bulunmadığından yapım tarihi kesinlik kazanamamıştır. Yapı üslubundan XVIII. yüzyılda yapıldığı sanılmaktadır.
+                                            Han kesme taş ve tuğladan, avlulu ve iki katlı olarak yapılmıştır. Kare planlı olup, doğu ve batı cephelerinde birer kapısı bulunmaktadır. Bunların çevresinde de tek katlı küçük dükkânlar sıralanmıştır. Değişik zamanlarda yapılan onarım ve eklerle özelliğini büyük ölçüde yitirmiştir. Günümüze yalnızca üst katın çok az bir bölümü gelebilmiştir. Bazı izlerden üst örtünün tuğla kubbeli olduğu sanılmaktadır.
+                                            Hanın iç plan düzeni hakkında yeterli bilgi bulunmamaktadır.</td>
+                                            <td>21</td>
+                                            <td>KONAK</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Büyük Demir Hanı</td>
+                                            <td class="koordinat-metni">27,13414240015</td>
+                                            <td>876</td>
+                                        </tr>
+
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>36</td>
+                                        <td class="koordinat-metni">38,422323565859</td>
+                                        <td>İzmir hanları arasında önemli bir yere sahip olan Büyük Karaosmanoğlu Hanı'ndasınız şimdi. Ticaretin oldukça yoğun olduğu bir alanda, Liman Kalesi ve Hisar Camii'ne yakın bir konumda, muhtemelen 17. yüzyıl sonu, 18. yüzyıl birinci yarısı arasında inşa edilmiş.
+                                            Hanı, Manisa Akhisar yöresinde yaşamış olan Karaosmanoğlu ailesinden Hüseyin Ağa yaptırmış. 17. yüzyılın ortalarından itibaren geniş arazilerinde ürettiği pamuğu Avrupa'ya ihraç eden bu aile, gemilerle gönderilene kadar bekleyen mallarının korunması amacıyla iki han yaptırmış.
+                                            İnşa edildiği dönemde Büyük Vezir Han'la arasında bulunan geniş alanda zaman zaman kervanlar konaklarmış. Büyük Karaosmanoğlu Hanı'nı zaman içinde Mirkelamoğlu, Şalvarlıoğlu, Kuzuoğlu ve Manisalı hanları çevrelemiş.
+                                            Yapımında düzgün kesme taş, kaba taş ve tuğla kullanılmış. İç avlusunun üzeri açık ve ortasında havuzlu bir çeşme bulunurmuş. İki katlı yapının üst kat revakları, özenli taş işçiliğiyle dört köşe taş sütunlara taşıtılmış.
+                                            Hanın cadde boyu sıralanmış sekiz dükkânında yünlü kumaş, şerit ve sırma gibi ürünler satılırmış. Üst kattaki odaları ilk dönemlerinde konaklama amaçlı kullanılmışsa da 19. yüzyıl ortalarından itibaren büro olarak kullanılmaya başlamış. Alt katlarında işlenmiş ürünler, kumaş, çuha ve pamuk gibi ürünler depolanır ve pazarlanırmış.
+                                            Fevzi Paşa Bulvarı'nın açılması sırasında yaklaşık yarısının yıkılmasıyla ve yeni yapılan onarımlarla özgün durumunu kaybetmiş Büyük Karaosmanoğlu Hanı. Günümüzde oldukça harap bir durumda olsa da içinde bulunan dükkân ve lokantalarıyla ticaret hayatının içinde zamana direnmeye çalışıyor.</td>
+                                            <td>21</td>
+                                            <td>KONAK</td>
+                                            <td>-</td>
+                                            <td class="kalin-metin">Büyük Karaosmanoğlu Hanı</td>
+                                            <td class="koordinat-metni">27,134338616122</td>
+                                            <td>FEVZİPAŞA</td>
+                                        </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="tarihicarsivehanlar-sayfalama"></div>
+                    </div>
+                </div>
+
+                <!-- Kart: Müzeler -->
+                <div class="kategori-kart yesil-tema" id="muzeler-karti" onclick="kartGosterGizle('muzeler')">
+                    <div class="kart-icerigi">
+                        <div class="kategori-ikon-konteyner">
+                            <img src="img/muzeler.svg" alt="Müzeler İkonu">
+                        </div>
+                        <div class="kart-yazilari">
+                            <h3>Müzeler</h3>
+                            <p>İzmir'in zengin kültürel ve tarihi müzelerini görüntüle.</p>
+                            <span class="kategori-etiketi">77 Müze</span>
+                        </div>
+                    </div>
+
+                    <!-- Müzeler Veri Tablosu -->
+                    <div id="muzeler-tablo-kutusu" class="kategori-tablo-alani" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="tablo-ust-alani">
+                            <h4>Müzeler Verileri</h4>
+                            <div id="muzeler-durum-etiketi" class="durum-etiketi yukleniyor">
+                                <span class="durum-noktasi"></span>
+                                <span class="durum-yazisi">Bağlantı kontrol ediliyor...</span>
+                            </div>
+                        </div>
+                        <div class="tablo-filtre-alani">
+                            <div class="filtre-grubu">
+                                <label for="muzeler-ilce-secici">İlçe Filtresi:</label>
+                                <select id="muzeler-ilce-secici" onchange="filtrele('muzeler')">
+                                    <option value="">Tümü</option>
+                                </select>
+                            </div>
+                            <div class="filtre-grubu">
+                                <label for="muzeler-arama-kutusu">Detaylı Arama:</label>
+                                <input type="text" id="muzeler-arama-kutusu" placeholder="İsim, mahalle veya açıklama ara..." oninput="filtrele('muzeler')">
+                            </div>
+                        </div>
+                        <div class="tablo-kaydirma-kutusu">
+                            <table class="veri-tablosu">
+                                <thead>
+                                    <tr>
+                                        <th>ILCE</th>
+                                        <th>KAPINO</th>
+                                        <th>ENLEM</th>
+                                        <th>ACIKLAMA</th>
+                                        <th>ILCEID</th>
+                                        <th>MAHALLE</th>
+                                        <th>MAHALLEID</th>
+                                        <th>ADI</th>
+                                        <th>BOYLAM</th>
+                                        <th>YOL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="muzeler-tablo-govdesi">
+                                    <tr>
+                                        <td>KONAK</td>
+                                        <td>1/1A</td>
+                                        <td class="koordinat-metni">38,424956286102</td>
+                                        <td>İzmir Kent Arşivi ve Müzesi, İzmir Büyükşehir Belediye Başkanı merhum Ahmet Piriştinanın 1999 yılındaki seçimlere girerken hazırladığı bildirgede, yapmayı taahhüt ettiği projeler arasında bulunuyordu. Proje, arşiv ve müzenin bilimsel kriterlere göre yapılandırma projesi olarak 2000 yılında başlatıldı. Araştırma merkezi için 1932 yılında inşa edilen İzmir İtfaiyesi Merkez Binası seçildi. Kent Arşivi ve Müzesinin ortaya çıkmasında Ahmet Piriştinanın büyük emeği ve desteği bulunmaktadır. Kentsel hizmet üretme bakımından yeni bir anlayışı da temsil eden bu müzenin ismi, merhum belediye başkanının özel ilgi ve katkısı nedeniyle İzmir Büyükşehir Belediye Meclisi tarafından Ahmet Piriştina Kent Arşivi ve Müzesi (APİKAM) olarak değiştirilmiştir.       Pazar günü hariç, kış döneminde 08.00-  17.00, yaz döneminde 08.00-17.30  saatleri arasında, ücretsiz olarak ziyarete  açıktır.</td>
+                                        <td>21</td>
+                                        <td>İSMET KAPTAN</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Ahmet Piriştina Kent Arşivi ve Müzesi(APİKAM)</td>
+                                        <td class="koordinat-metni">27,138065556663</td>
+                                        <td>ŞAİR EŞREF</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>ALİAĞA</td>
+                                        <td>2</td>
+                                        <td class="koordinat-metni">38,803877988924</td>
+                                        <td>İnşaat</td>
+                                        <td>3</td>
+                                        <td>KAZIM DİRİK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Aliağa Müzesi</td>
+                                        <td class="koordinat-metni">26,967806718638</td>
+                                        <td>267</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>GAZİEMİR</td>
+                                        <td>8</td>
+                                        <td class="koordinat-metni">38,314620654253</td>
+                                        <td>Kuruluş tarihi ve amacı  1914 yılında kurulan İzmir'in en eski  spor kulüplerinden biri olan Altay  Spor Kulübü'nün, müzesi 1996 yılında  kurulmuştur. Müze, kurulduğu yıldan  2014 yılına kadar kulüp binasının  bulunduğu Alsancak Stadı'nın kuzey  kanadını oluşturan Türkiye Futbol  Federasyonu bölge binasında faaliyet  göstermiştir. Bir kısmı bağış yoluyla  gelen, bir kısmı da zaten kulüpte bulunan  kazanılan sportif başarılarla ilgili;  belgeler, kupalar, plaketler, fotoğraflar,  diğer malzemelerin bir araya getirilmesi,  kulüp sevgisi ve taraftar bilinci  kazandırmak amacıyla kurulmuştur.  Müze, 2014 yılına kadar bulunduğu  Alsancak Stadı'ndaki yerinden stadın  yıkılıp yeniden inşa edilmesi nedeniyle  geçici olarak, Gaziemir'deki adreste  olmakla birlikte, inşaatın bitmesiyle  eski yerine taşınacaktır. (Gaziemir'deki  binada müzeyle ilgili olan yöneticiyle  yapılan yüz yüze görüşmede müzenin  en kısa sürede tekrar faaliyete geçeceği  ancak şu sıra ziyaret etmenin olası  olmadığı bilgisine de ulaşıldı. Bununla  birlikte Altay Spor Kulübü'nün tarihiyle  ilgilenenlerin yukarıda iletişim bilgileri  içinde yer alan web adresinden Altay  Spor Kulübü ve kulübün tarihi,  faaliyetleri ve misyonu hakkında bilgiye  ulaşmaları da olasıdır. (Mayıs 2018)  Pazar günü hariç, 09.00-18.00 saatleri  arasında ücretsiz olarak ziyarete açıktır.</td>
+                                        <td>15</td>
+                                        <td>GAZİKENT</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Altay Spor Kulübü Müzesi</td>
+                                        <td class="koordinat-metni">27,137427727751</td>
+                                        <td>GAZİ ATATÜRK</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>KARABAĞLAR</td>
+                                        <td>9</td>
+                                        <td class="koordinat-metni">38,399772841682</td>
+                                        <td>Altınordu Spor Kulübü, 26 Aralık 1923  günü kurulmuş olup, kulübün kurucuları  Süleyman Ferit Bey [Eczacıbaşı], Ahmet  Şerafettin Bey, Kemal Kamil Bey [Aktaş],  Edip Berkant Bey, Eczacı Sermet Bey,  Numanzade Ali Rıza Bey, Muallim Mehmet  Rıza Bey, Doktor Hacı Hasanzade Ethem  Bey, Katip Selami Bey, Cerrah Necipzade  Ali Bey ve Eczacı Rıza Beydir. Kulüple  ilgili tüm doküman ve kupalar, müzede  sergilenmektedir. Kurulduğu günden beri  kazandığı başarıların belgesi niteliğindeki  bu doküman, kupa, şilt, berat ve diğer  sergilenen objeler, sadece kulüp için değil  Türk spor tarihi için de önemlidir.  Hafta içi her gün mesai saatleri  içerisinde, ücretsiz olarak ziyarete açıktır</td>
+                                        <td>19</td>
+                                        <td>BAHÇELİEVLER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Altınordu Spor Kulubü Müzesi</td>
+                                        <td class="koordinat-metni">27,116056233614</td>
+                                        <td>9163/1</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BORNOVA</td>
+                                        <td>28</td>
+                                        <td class="koordinat-metni">38,463590657794</td>
+                                        <td>Arkas Holding yönetim kurulu  başkanı Lucien Arkasın, uzun yıllardır  yaptığı gemi maketi koleksiyonculuğu  sonucunda toplanan gemi maketleri ve  diğer koleksiyon parçaları denizciliğin  ve deniz tarihinin geçmişine ışık tutmak  amacıyla 2012 yılında burada toplanarak,  bu merkez oluşturulmuştur. 89 gemi  maketi, 126 parça gemi antikası, 67 tablo,  gemicilik haritaları, süngerci takımları,  bu merkezde görülebilir. Doğu Akdeniz  deniz ticaretinin gelişiminde önemli bir  rolü olan İzmir için bulunmaz nitelikte  olan Arkas Deniz Tarihi Merkezi,  İzmirin Akdenizde özellikle de Doğu  Akdenizde ne derece önemli bir liman  olduğunun da ipuçlarını barındırır.  Salı, Perşembe ve Cumartesi günleri  10.00-18.00 saatleri arasında, ücretsiz  olarak ziyarete açıktır.  Randevu almak kaydıyla, rehber  eşliğinde müzeyi gezmek olasıdır. İlk ve  ortaöğrenim öğrencileri gruplar halinde  gezdirilebilir.</td>
+                                        <td>2</td>
+                                        <td>ERZENE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Arkas Deniz Tarihi Merkezi</td>
+                                        <td class="koordinat-metni">27,2199575792</td>
+                                        <td>80</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>SELÇUK</td>
+                                        <td>27</td>
+                                        <td class="koordinat-metni">37,94960428394</td>
+                                        <td>-</td>
+                                        <td>10</td>
+                                        <td>ATATÜRK</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Avusturya Kazı Evi Müzesi</td>
+                                        <td class="koordinat-metni">27,367342472804</td>
+                                        <td>1047</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BAYINDIR</td>
+                                        <td>23</td>
+                                        <td class="koordinat-metni">38,222716403805</td>
+                                        <td>Yapıda, inşa veya tamire ait herhangi  bir kitabe bulunmadığından yapım  tarihi bilinmemekle birlikte, giriş  açıklığının üzerinde, Latince 1869 tarihi  bulunmaktadır. 1904-1905 tarihli bir  belgede, yapının gayrimüslim Rum Hacı  Save Efendiye ait olduğunun belirtilmesi,  kullanıldığı tarih ve kime ait olduğu  konusunda ipucu vermektedir. Bayındır  Belediyesi yetkilileriyle yapılan yüz  yüze görüşmeler sonucu binanın hem  korunması hem de Bayındırın gündelik  hayatına eklemlenmesinin amaçlandığı  belirtilmiştir. Bayındır Belediyesince  restore edilen hizmet binası, Bayındır  tarihi ile ilgili fotoğraf ve belgelerin  bulunduğu müze ve halk kütüphanesi  olarak kullanılmaktadır. Tarihi Öşür  Han, kent müzesi olarak Bayındır tarihi  ile ilgili önemli bir eksiği girmekte olup,  burada sergilenen belgeler Belediye  arşivinden gelirken diğer sergilenen  eserlerin bir kısmı da bağış yoluyla kent  müzesine kazandırılmıştır.  Hafta içi her gün, 08:30-17:30 saatleri  arasında ücretsiz gezilebilir.</td>
+                                        <td>7</td>
+                                        <td>HACI İBRAHİM</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bayındır Tarihi Öşür Hanı Kent Müzesi</td>
+                                        <td class="koordinat-metni">27,644680443219</td>
+                                        <td>BAŞTAŞ</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BERGAMA</td>
+                                        <td>10</td>
+                                        <td class="koordinat-metni">39,11649061593</td>
+                                        <td>Carl Humman ve Alexander Conze yönetiminde 1878 yılında Bergamada başlayan arkeolojik kazıların sonucunda, 1900-1913 yıllarında akropolde yapılan kazılar sırasında bugünkü Alman Kazı Evi yanında bir depo müzesi yapılmıştır. Bu depo o dönemde Türkiyedeki iki arkeolojik eser deposundan biridir. I. Dünya Savaşı nedeniyle ara verilen Bergamadaki kazılara 1927 yılında Theodor Wiegand başkanlığında yeniden başlanmıştır. Aynı yıl akropol kazılarına ek olarak Asklepieionda kazıların başlamasıyla birlikte eserler çoğalmış ve yeni bir müze binasına gereksinim duyulmuştur.     Pazartesi günü hariç, her gün 08.30-17.30  saatleri arasında ziyaret edilebilir.</td>
+                                        <td>999</td>
+                                        <td>ZAFER</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bergama Arkeoloji Müzesi</td>
+                                        <td class="koordinat-metni">27,175753726586</td>
+                                        <td>CUMHURİYET</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BORNOVA</td>
+                                        <td>4/1</td>
+                                        <td class="koordinat-metni">38,467358045239</td>
+                                        <td>2010 yılında Bornova Belediyesi  tarafından restore edilmeye başlanan  köşk, Bornova Kent Arşivi ve Müzesi  olarak 3 Kasım 2012 tarihinde hizmete  açılmıştır. Bornova ve İzmir kent  tarihinin önemli bir parçası olan  yapıda Bornova tarihiyle ilgili resim  ve belgelerin yanı sıra antika eşyalar  ve diğer dokümanlar araştırmacı ve  tarihçilerin hizmetine sunulmuştur.  Hafta içi her gün, mesai saatleri  içerisinde ziyaret edilebilir.</td>
+                                        <td>2</td>
+                                        <td>ERZENE</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Bornova Belediyesi Bornova Kent Arşivi ve Müzesi Dramalılar Köşkü</td>
+                                        <td class="koordinat-metni">27,220344431322</td>
+                                        <td>2</td>
+                                    </tr>
+
+                                    <tr>
+                                        <td>BUCA</td>
+                                        <td>31</td>
+                                        <td class="koordinat-metni">38,341362514792</td>
+                                        <td>Buca Belediyesi tarafından 2016'da hizmete açılan bağ evi ve müze, Buca'yı bağcılık merkezi yapmayı hedefleyen bir projenin parçasıdır. Bu proje sayesinde Buca'nın yerel üzümlerinin değerlendirilmesi, Bucalı üreticilerin bağcılıktan vazgeçmemelerinin sağlanması ve tarım üzerinden sürdürülebilir bir kalkınma modeli inşa edilmesi amaçlanmıştır. Bağ evinde ilk ve ortaöğrenim öğrencilerine verilen tarım dersleri, bağ budama, bağcılık ve üzümün bütün Akdeniz için ne derece önemli bir ürün olduğunun anlatılması için açılan 'Minyatür Müze' de, bu amacın bir parçasıdır. Minyatür Müze'de üzüm ve bağcılığın yanı sıra üzümden elde edilen şıra, sirke, pekmez vb. ürünlerin üretim aşamalarını gösteren panolar yer alıyor. Binanın bodrum katındaysa kav oluşturulmak amacıyla bir bölüm de bulunuyor.</td>
+                                        <td>8</td>
+                                        <td>29 EKİM</td>
+                                        <td>-</td>
+                                        <td class="kalin-metin">Buca Belediyesi Bağ Evi Ve Bağ Müzesi</td>
+                                        <td class="koordinat-metni">27,252657265845</td>
+                                        <td>2202</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="sayfalama-alani" id="muzeler-sayfalama"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js?v=105"></script>
+</body>
+
+</html>

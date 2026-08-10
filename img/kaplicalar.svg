@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+  <defs>
+    <linearGradient id="springGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 44c6-4 10-4 16 0s10 4 16 0 10-4 16 0" fill="none" stroke="url(#springGrad)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M6 52c6-4 10-4 16 0s10 4 16 0 10-4 16 0" fill="none" stroke="#14b8a6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M24 32c0-5 4-5 4-10M32 30c0-5 4-5 4-10M40 32c0-5 4-5 4-10" stroke="#0d9488" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

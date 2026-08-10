@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+  <defs>
+    <linearGradient id="musGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <path d="M6 50h52M6 54h52" stroke="url(#musGrad)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M10 18h44v6H10z" fill="url(#musGrad)"/>
+  <path d="M6 18L32 8l26 10H6z" fill="url(#musGrad)"/>
+  <path d="M15 24v22M26 24v22M37 24v22M48 24v22" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+</svg>

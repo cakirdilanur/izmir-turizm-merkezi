@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+  <defs>
+    <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="20" r="10" fill="url(#sunGrad)"/>
+  <path d="M12 44c5-5 10-5 15 0s10 5 15 0 10-5 15 0" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M8 52c5-5 10-5 15 0s10 5 15 0 10-5 15 0" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42 42v-20" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 22c0-5 12-5 12-5s12 0 12 5H30z" fill="#ef4444"/>
+</svg>

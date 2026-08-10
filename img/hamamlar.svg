@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="60" height="60">
+  <defs>
+    <linearGradient id="bathGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 48h40V34H12z" fill="none" stroke="url(#bathGrad)" stroke-width="3"/>
+  <path d="M16 34C16 20 24 14 32 14s16 6 16 20H16z" fill="url(#bathGrad)" opacity="0.85"/>
+  <circle cx="24" cy="24" r="2" fill="#ffffff"/>
+  <circle cx="32" cy="20" r="2" fill="#ffffff"/>
+  <circle cx="40" cy="24" r="2" fill="#ffffff"/>
+  <path d="M26 10c0-3 3-3 3-6M35 10c0-3 3-3 3-6" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+</svg>

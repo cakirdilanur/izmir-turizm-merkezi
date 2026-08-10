@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İzmir Turizm Merkezi - Harita</title>
+    <link rel="icon" type="image/icon" href="img/favicon.png">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css?v=100">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+</head>
+
+<body id="harita">
+
+    <!-- Üst Menü -->
+    <div id="ust-menu">
+        <h1 class="menu-logosu">İzmir Turizm Merkezi</h1>
+        <button class="mobil-menu-butonu" id="mobil-menu-butonu" aria-label="Menü" onclick="menuAcKapat()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="menu-linkleri" id="menu-linkleri">
+            <a href="index.html" class="menu-linki">Ana Sayfa</a>
+            <a href="harita.html" class="menu-linki aktif">Harita</a>
+            <a href="index.html" class="menu-linki">Favoriler</a>
+        </div>
+    </div>
+
+    <h1 class="harita-basligi">
+        İzmir Turizm Noktalarını Keşfedin
+        <img class="harita-baslik-ikonu" src="img/efes-harita.png" alt="Konum">
+    </h1>
+
+    <!-- Harita Filtre Konteyneri -->
+    <div class="harita-filtre-konteyner">
+        <div class="harita-filtre-alani">
+            <div class="filtre-grubu">
+                <label for="harita-kategori-secici" style="color: #f1f1f1;">Kategori Filtresi:</label>
+                <select id="harita-kategori-secici" onchange="haritaFiltrele()">
+                    <option value="">Tümü</option>
+                    <option value="plajlar">Plajlar</option>
+                    <option value="meydanlar">Meydanlar</option>
+                    <option value="hamamlar">Tarihi Hamamlar</option>
+                    <option value="kaplicalar">Kaplıcalar</option>
+                    <option value="fuar">Fuar Alanları</option>
+                    <option value="antikkentler">Antik Kentler</option>
+                    <option value="kuleanitveheykeller">Kule, Anıt ve Heykeller</option>
+                    <option value="tarihiyapilar">Tarihi Yapılar</option>
+                    <option value="tarihisuyapilari">Tarihi Su Yapıları</option>
+                    <option value="tarihicarsivehanlar">Tarihi Çarşı ve Hanlar</option>
+                    <option value="muzeler">Müzeler</option>
+                </select>
+            </div>
+            <div class="filtre-grubu">
+                <label for="harita-ilce-secici" style="color: #f1f1f1;">İlçe Filtresi:</label>
+                <select id="harita-ilce-secici" onchange="haritaFiltrele()">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <!-- Chatbot Bileşeni -->
+    <div id="chatbot-konteyner">
+        <button id="chatbot-buton" aria-label="Yapay Zeka Asistanı" onclick="chatbotAcKapat()">
+            <img src="img/chat-icon.svg" id="chatbot-ikon" alt="Chat">
+        </button>
+        <div id="chatbot-pencere" class="kapali">
+            <div id="chatbot-baslik">
+                <div class="chatbot-rehber-bilgi">
+                    <span class="chatbot-rehber-avatar">🤖</span>
+                    <div class="chatbot-rehber-detay">
+                        <h3>İzmir Rehberi AI</h3>
+                        <span class="chatbot-durum-metni">Çevrimiçi</span>
+                    </div>
+                </div>
+                <button id="chatbot-kapat-butonu" onclick="chatbotAcKapat()">&times;</button>
+            </div>
+            <div id="chatbot-mesajlar">
+                <div class="chatbot-mesaj sistem">
+                    Merhaba! Ben İzmir Turizm Merkezi Yapay Zeka Asistanıyım. Projedeki turizm noktaları ve İzmir ile ilgili sorularınızı yanıtlayabilirim. Size nasıl yardımcı olabilirim?
+                </div>
+            </div>
+            <div id="chatbot-girdi-alani">
+                <input type="text" id="chatbot-girdi" placeholder="Sorunuzu yazın..." onkeydown="if(event.key === 'Enter') chatbotMesajGonder()">
+                <button id="chatbot-gonder-butonu" onclick="chatbotMesajGonder()">
+                    <img src="img/gonder.svg" alt="Gönder" style="width:18px; height:18px; filter:brightness(0) invert(1);">
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js?v=105"></script>
+    <script src="chatbot.js?v=100"></script>
+</body>
+
+</html>
