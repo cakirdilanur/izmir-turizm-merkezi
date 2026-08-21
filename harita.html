@@ -7,7 +7,8 @@
     <title>İzmir Turizm Merkezi - Harita</title>
     <link rel="icon" type="image/icon" href="img/favicon.png">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="style.css?v=100">
+    <link href="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css?v=110">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
 </head>
 
@@ -62,41 +63,53 @@
         </div>
     </div>
 
-    <div id="map"></div>
-
-    <!-- Chatbot Bileşeni -->
-    <div id="chatbot-konteyner">
-        <button id="chatbot-buton" aria-label="Yapay Zeka Asistanı" onclick="chatbotAcKapat()">
-            <img src="img/chat-icon.svg" id="chatbot-ikon" alt="Chat">
+    <!-- Harita Alanı -->
+    <div class="harita-kapsayici">
+        <div id="harita-alani" style="display: block;"></div>
+        <div id="harita-alani-3d" style="display: none;"></div>
+        <button id="buton-modu-3d" onclick="haritaModuDegistir()">
+            <span class="btn-ikon">🌐</span>
+            <span class="btn-metin">3 Boyutlu Göster</span>
         </button>
-        <div id="chatbot-pencere" class="kapali">
-            <div id="chatbot-baslik">
-                <div class="chatbot-rehber-bilgi">
-                    <span class="chatbot-rehber-avatar">🤖</span>
-                    <div class="chatbot-rehber-detay">
+    </div>
+
+    <!-- Yapay Zeka Asistanı (Chatbot) -->
+    <div id="yapayzeka-konteyner">
+        <button id="yapayzeka-buton" aria-label="Yapay Zeka Asistanı" onclick="yapayzekaAcKapat()">
+            <img src="img/chat-icon.svg" id="yapayzeka-ikon" alt="Chat">
+        </button>
+        <div id="yapayzeka-pencere" class="kapali">
+            <div id="yapayzeka-baslik">
+                <div class="yapayzeka-rehber-bilgi">
+                    <span class="yapayzeka-rehber-avatar">🤖</span>
+                    <div class="yapayzeka-rehber-detay">
                         <h3>İzmir Rehberi AI</h3>
-                        <span class="chatbot-durum-metni">Çevrimiçi</span>
+                        <span class="yapayzeka-durum-metni">Çevrimiçi</span>
                     </div>
                 </div>
-                <button id="chatbot-kapat-butonu" onclick="chatbotAcKapat()">&times;</button>
+                <button id="yapayzeka-kapat-butonu" onclick="yapayzekaAcKapat()">&times;</button>
             </div>
-            <div id="chatbot-mesajlar">
-                <div class="chatbot-mesaj sistem">
+            <div id="yapayzeka-mesajlar">
+                <div class="yapayzeka-mesaj sistem">
                     Merhaba! Ben İzmir Turizm Merkezi Yapay Zeka Asistanıyım. Projedeki turizm noktaları ve İzmir ile ilgili sorularınızı yanıtlayabilirim. Size nasıl yardımcı olabilirim?
                 </div>
             </div>
-            <div id="chatbot-girdi-alani">
-                <input type="text" id="chatbot-girdi" placeholder="Sorunuzu yazın..." onkeydown="if(event.key === 'Enter') chatbotMesajGonder()">
-                <button id="chatbot-gonder-butonu" onclick="chatbotMesajGonder()">
+            <div id="yapayzeka-girdi-alani">
+                <input type="text" id="yapayzeka-girdi" placeholder="Sorunuzu yazın..." onkeydown="if(event.key === 'Enter') yapayzekaMesajGonder()">
+                <button id="yapayzeka-gonder-butonu" onclick="yapayzekaMesajGonder()">
                     <img src="img/gonder.svg" alt="Gönder" style="width:18px; height:18px; filter:brightness(0) invert(1);">
                 </button>
             </div>
         </div>
     </div>
 
+    <!-- Scriptler -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="script.js?v=105"></script>
-    <script src="chatbot.js?v=100"></script>
-</body>
+    <script src="https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js"></script>
+    <script src="script.js?v=110"></script>
+    <script src="threed_images.js?v=100"></script>
+    <script src="map3d.js?v=110"></script>
+    <script src="chatbot.js?v=110"></script>
 
+</body>
 </html>

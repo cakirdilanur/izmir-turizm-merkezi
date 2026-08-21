@@ -1,10 +1,12 @@
-// 1. MOBİL MENÜ İŞLEMLERİ
+// İzmir Turizm Merkezi - Genel Javascript Dosyası
+
+// 1. Mobil Menü Aç/Kapat
 function menuAcKapat() {
     document.getElementById("mobil-menu-butonu").classList.toggle("aktif");
     document.getElementById("menu-linkleri").classList.toggle("aktif");
 }
 
-// 2. DEĞİŞKENLER VE ŞABLONLAR
+// 2. Kategori Bilgileri ve Anahtarlar
 const katBilgisi = {
     plajlar: { ad: "Plaj", adi: "Plajlar", renk: "rgb(37, 99, 235)", arka: "rgba(37, 99, 235, 0.1)", anahtar: ["plaj", "sahil", "deniz", "koy", "beach", "plajlar"] },
     meydanlar: { ad: "Meydan", adi: "Meydanlar", renk: "rgb(234, 88, 12)", arka: "rgba(234, 88, 12, 0.1)", anahtar: ["meydan", "meydani", "alan", "meydanlar"] },
@@ -21,82 +23,54 @@ const katBilgisi = {
 
 const kategoriler = Object.keys(katBilgisi);
 let veriHavuzu = {};
-let aktifSayfa = {};
 let filtreliVeri = {};
+let aktifSayfa = {};
 let yedekHTMLler = {};
 
-kategoriler.forEach(k => {
-    veriHavuzu[k] = [];
-    aktifSayfa[k] = 1;
-    filtreliVeri[k] = [];
-});
+// Sütun Tanımları
+const alanTanimlari = {
+    plajlar: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    meydanlar: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    hamamlar: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    kaplicalar: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    fuar: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    antikkentler: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    kuleanitveheykeller: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    tarihiyapilar: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    tarihisuyapilari: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    tarihicarsivehanlar: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"],
+    muzeler: ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"]
+};
 
-const kolTanimlari = ["ILCE", "KAPINO", "ENLEM", "ACIKLAMA", "ILCEID", "MAHALLE", "MAHALLEID", "ADI", "BOYLAM", "YOL"];
-const alanTanimlari = {};
-kategoriler.forEach(k => {
-    alanTanimlari[k] = kolTanimlari;
-});
-
-// Açıklama özetleme yardımcı fonksiyonu (En az 1 tam cümle alacak şekilde)
+// Yardımcı Metin İşleme Fonksiyonları
 function ozetle(text) {
-    if (!text || text === "-") return "-";
-    if (text.length <= 130) return text;
-    let s = text.match(/[^.!?]+[.!?]+/g);
-    if (s && s.length > 0) {
-        let sum = "";
-        for (let i = 0; i < s.length; i++) {
-            if ((sum + s[i]).length > 150 && sum.length > 40) break;
-            sum += s[i];
-        }
-        if (sum.trim()) return sum.trim();
-    }
-    let idx = text.substring(0, 110).lastIndexOf(' ');
-    return (idx > 50 ? text.substring(0, idx) : text.substring(0, 110)) + "...";
+    if (!text || text === "-") return "";
+    let clean = text.trim();
+    if (clean.length <= 40) return clean;
+    let cut = clean.slice(0, 40);
+    let lastSpace = cut.lastIndexOf(" ");
+    return (lastSpace > 10 ? cut.slice(0, lastSpace) : cut) + "...";
 }
 
-// Harita popup açıklamalarını tek satır yapıp cümleyi nokta ile bitirmek için
 function haritaTekSatir(text) {
-    if (!text || text === "-") return "-";
-    let firstSentence = text;
-    let sentenceEnd = text.match(/[.!?]/);
-    if (sentenceEnd) {
-        firstSentence = text.substring(0, sentenceEnd.index + 1);
-    }
-    
-    if (firstSentence.length <= 45) return firstSentence.trim();
-    let sub = firstSentence.substring(0, 42);
-    let spaceIdx = sub.lastIndexOf(' ');
-    return ((spaceIdx > 15 ? sub.substring(0, spaceIdx) : sub) + ".").trim();
+    if (!text || text === "-") return "";
+    let clean = text.trim();
+    let idx = clean.indexOf('.');
+    if (idx !== -1 && idx > 15) return clean.slice(0, idx + 1);
+    if (clean.length > 50) return clean.slice(0, 50) + "...";
+    return clean;
 }
 
-// 3. BAŞLANGIÇ AYARLARI
+// 3. Sayfa Yükleme ve İlklendirme
 document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("td").forEach(td => td.textContent.trim() === "-" && td.classList.add("ortalanmis-metin"));
-
-    // Açıklama alanlarının başlangıç düzenlemeleri (statik yedek satırlar için)
-    document.querySelectorAll(".veri-tablosu tbody tr").forEach(row => {
-        let td = row.cells[3];
-        if (td && td.textContent.trim() !== "-") {
-            td.classList.add("aciklama-metni");
-            let txt = td.textContent.trim(), sh = ozetle(txt);
-            if (txt !== sh) td.innerHTML = `<span class="ozet-kisim">${sh}</span><span class="tam-kisim">${txt}</span>`;
-        }
+    kategoriler.forEach(k => {
+        aktifSayfa[k] = 1;
+        filtreliVeri[k] = [];
     });
 
-    // Açıklama alanları için tıklama ve hover olay delegasyonu
     document.addEventListener("click", (e) => {
-        let td = e.target.closest("td.aciklama-metni");
-        if (td) td.classList.toggle("aciklama-acik");
-        
         let span = e.target.closest(".popup-aciklama-metni");
         if (span) span.classList.toggle("aciklama-acik");
-    }, true);
-
-    document.addEventListener("mouseover", (e) => {
-        let td = e.target.closest(".veri-tablosu td.aciklama-metni");
-        if (td && !td.hasAttribute("title")) {
-            td.setAttribute("title", "Tıklayarak tamamını oku/gizle");
-        }
     });
 
     if (document.getElementById("plajlar-tablo-govdesi")) {
@@ -109,7 +83,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    if (document.getElementById("map")) {
+    if (document.getElementById("harita-alani")) {
         Promise.all(kategoriler.map(veriyiYukle)).then(haritaVerileriniHazirla);
     }
 
@@ -128,7 +102,6 @@ function guncelleTablolar() {
     });
 }
 
-// 4. KART VE VERİ YÖNETİMİ
 function kartGosterGizle(kat) {
     let kart = document.getElementById(kat + "-karti");
     let kutu = document.getElementById(kat + "-tablo-kutusu");
@@ -138,16 +111,15 @@ function kartGosterGizle(kat) {
     if (!acik) veriyiYukle(kat);
 }
 
+// API veya Yerel Kaynaktan Veri Çekme
 async function veriyiYukle(kat) {
     let etiket = document.getElementById(kat + "-durum-etiketi");
     let yazi = etiket ? etiket.querySelector(".durum-yazisi") : null;
     let filtreAlani = document.querySelector("#" + kat + "-tablo-kutusu .tablo-filtre-alani");
-    
     if (etiket) etiket.className = "durum-etiketi yukleniyor";
     if (yazi) yazi.textContent = "Yükleniyor...";
     
     let veriler = [], kaynak = "api";
-    
     try {
         if (navigator.onLine) {
             let res = await fetch(`https://openapi.izmir.bel.tr/api/ibb/cbs/${kat}`);
@@ -161,30 +133,30 @@ async function veriyiYukle(kat) {
             kaynak = "yerel";
             let res = await fetch(`tablo_veriler/${kat}.json`);
             let json = await res.json();
-            veriler = (json.onemliyer || []).slice(0, 10);
+            veriler = json.onemliyer || [];
         } catch (e) { kaynak = "yedek"; }
     }
     
-    if (veriler.length === 0 || kaynak === "yedek" || kaynak === "yerel") {
+    if (veriler.length === 0 || kaynak === "yedek") {
         if (etiket) {
             etiket.className = "durum-etiketi cevrimdisi";
-            yazi.textContent = "Çevrimdışı (Yerel Veri)";
+            yazi.textContent = "Çevrimdışı (Yedek Veri)";
         }
         let govde = document.getElementById(kat + "-tablo-govdesi");
         if (govde && yedekHTMLler[kat]) govde.innerHTML = yedekHTMLler[kat];
         let sayfalama = document.getElementById(kat + "-sayfalama");
         if (sayfalama) sayfalama.innerHTML = "";
         if (filtreAlani) filtreAlani.style.display = "none";
-        
-        if (veriler.length > 0) {
-            veriHavuzu[kat] = veriler;
-            aramaVerileriniHazirla();
-        }
         return;
     }
     
-    if (etiket) etiket.className = "durum-etiketi cevrimici";
-    if (yazi) yazi.textContent = "Çevrimiçi (API Verisi)";
+    if (kaynak === "yerel") {
+        if (etiket) etiket.className = "durum-etiketi cevrimdisi";
+        if (yazi) yazi.textContent = "Çevrimdışı (Yerel Veri)";
+    } else {
+        if (etiket) etiket.className = "durum-etiketi cevrimici";
+        if (yazi) yazi.textContent = "Çevrimiçi (API Verisi)";
+    }
     if (filtreAlani) filtreAlani.style.display = "flex";
     
     veriHavuzu[kat] = veriler;
@@ -226,7 +198,6 @@ function filtrele(kat) {
 function tabloyuCiz(kat) {
     let govde = document.getElementById(kat + "-tablo-govdesi");
     if (!govde) return;
-    
     let veriler = filtreliVeri[kat];
     let sutunlar = alanTanimlari[kat];
     
@@ -250,28 +221,21 @@ function tabloyuCiz(kat) {
             } else if (col === "ACIKLAMA" && val !== "-") {
                 cls = ' class="aciklama-metni"';
                 let shortText = ozetle(val);
-                if (val !== shortText) {
-                    val = `<span class="ozet-kisim">${shortText}</span><span class="tam-kisim">${val}</span>`;
-                }
+                if (val !== shortText) val = `<span class="ozet-kisim">${shortText}</span><span class="tam-kisim">${val}</span>`;
             }
             if (String(val).trim() === "-") cls = ' class="ortalanmis-metin"';
             return `<td${cls}>${val}</td>`;
         }).join("");
         return `<tr>${cells}</tr>`;
     }).join("");
-    
     sayfalamaCiz(kat, Math.ceil(veriler.length / 10));
 }
 
 function sayfalamaCiz(kat, toplamSayfa) {
     let kutu = document.getElementById(kat + "-sayfalama");
     if (!kutu) return;
-    
     let aktif = aktifSayfa[kat];
-    if (toplamSayfa <= 1) {
-        kutu.innerHTML = "";
-        return;
-    }
+    if (toplamSayfa <= 1) { kutu.innerHTML = ""; return; }
     
     let buttons = [`<button class="sayfa-butonu sayfa-yon-butonu" onclick="sayfaDegistir('${kat}', ${aktif - 1})" ${aktif === 1 ? 'disabled' : ''}>&lt;</button>`];
     let dots = false;
@@ -295,33 +259,30 @@ function sayfaDegistir(kat, sayfaNo) {
     if (kay) kay.scrollTop = 0;
 }
 
-// 5. HARİTA İŞLEMLERİ
+// 4. Harita İşlemleri (2D Leaflet)
 let haritaObjesi = null, haritaMarkerGrubu = null;
-let haritaKutusu = document.getElementById("map");
-
-if (haritaKutusu) {
-    haritaObjesi = L.map('map', { center: [38.4192, 27.1287], zoom: 11, minZoom: 10, preferCanvas: true, maxBounds: L.latLngBounds([37.4, 25.8], [39.8, 28.9]), maxBoundsViscosity: 1 });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(haritaObjesi);
-    haritaMarkerGrubu = L.featureGroup().addTo(haritaObjesi);
-    haritaObjesi.on('popupopen', e => e.popup.getElement() && L.DomEvent.disableClickPropagation(e.popup.getElement()));
-}
 
 function haritaVerileriniHazirla() {
-    if (!haritaObjesi) return;
-    let ilceSecici = document.getElementById("harita-ilce-secici");
-    if (ilceSecici) {
-        let ilceler = [];
-        kategoriler.forEach(kat => {
-            (veriHavuzu[kat] || []).forEach(k => {
-                if (k.ILCE) {
-                    let temiz = k.ILCE.trim().toUpperCase();
-                    if (!ilceler.includes(temiz)) ilceler.push(temiz);
-                }
-            });
+    let haritaKutusu = document.getElementById("harita-alani");
+    if (!haritaKutusu) return;
+    
+    haritaObjesi = L.map("harita-alani", { zoomControl: false }).setView([38.4192, 27.1287], 11);
+    L.control.zoom({ position: 'topright' }).addTo(haritaObjesi);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(haritaObjesi);
+    
+    // İlçe filtre seçicisini doldur
+    let ilceler = [];
+    kategoriler.forEach(kat => {
+        (veriHavuzu[kat] || []).forEach(k => {
+            let ilce = (k.ILCE || "").trim().toUpperCase();
+            if (ilce && !ilceler.includes(ilce)) ilceler.push(ilce);
         });
-        ilceler.sort((a, b) => a.localeCompare(b, "tr"));
-        ilceSecici.innerHTML = '<option value="">Tümü</option>' + ilceler.map(i => `<option value="${i}">${i}</option>`).join("");
-    }
+    });
+    ilceler.sort((a, b) => a.localeCompare(b, "tr"));
+    let ilceSecici = document.getElementById("harita-ilce-secici");
+    if (ilceSecici) ilceSecici.innerHTML = '<option value="">Tümü</option>' + ilceler.map(i => `<option value="${i}">${i}</option>`).join("");
+    
+    haritaMarkerGrubu = L.featureGroup().addTo(haritaObjesi);
     haritaFiltrele();
 }
 
@@ -331,36 +292,69 @@ function haritaFiltrele() {
     
     let secilenKat = document.getElementById("harita-kategori-secici").value;
     let secilenIlce = document.getElementById("harita-ilce-secici").value;
-    
     let kats = secilenKat ? [secilenKat] : kategoriler;
+    
+    const secici = document.getElementById("harita-kategori-secici");
+    if (secici) {
+        const arrowSvg = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>")`;
+        
+        if (secilenKat && katBilgisi[secilenKat]) {
+            let renk = katBilgisi[secilenKat].renk;
+            let svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="6" stroke="black" stroke-width="1.5" fill="${renk}"/></svg>`;
+            let base64Svg = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgStr)));
+            let circleSvg = `url("${base64Svg}")`;
+            secici.style.backgroundImage = `${circleSvg}, ${arrowSvg}`;
+            secici.classList.add("secili-kategori");
+
+            try {
+                const metin = secici.options[secici.selectedIndex].text;
+                const canvas = document.createElement("canvas");
+                const context = canvas.getContext("2d");
+                const style = window.getComputedStyle(secici);
+                context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+                const metinGenisligi = context.measureText(metin).width;
+                const solKonum = 12 + metinGenisligi + 8;
+                const arrowRight = window.innerWidth <= 768 ? "10px" : "12px";
+                secici.style.setProperty("background-position", `left ${solKonum}px center, right ${arrowRight} center`, "important");
+            } catch (e) {
+                const arrowRight = window.innerWidth <= 768 ? "10px" : "12px";
+                secici.style.setProperty("background-position", `right 30px center, right ${arrowRight} center`, "important");
+            }
+        } else {
+            secici.style.backgroundImage = arrowSvg;
+            secici.classList.remove("secili-kategori");
+            secici.style.removeProperty("background-position");
+            secici.style.backgroundPosition = "";
+            secici.style.backgroundSize = "";
+            secici.style.paddingRight = "";
+        }
+    }
     
     kats.forEach(kat => {
         (veriHavuzu[kat] || []).forEach(row => {
             if (secilenIlce && (row.ILCE || "").trim().toUpperCase() !== secilenIlce) return;
-            
             let lat = koordinatTemizle(row.ENLEM), lon = koordinatTemizle(row.BOYLAM);
             if (lat === null || lon === null) return;
             
             let info = katBilgisi[kat];
             let pop = `<div class="popup-kapsayici">
-                <div class="popup-ust-bilgi" style="background-color:${info.renk};color:#ffffff;padding:8px 12px;font-weight:600;font-size:12px;">${info.ad}</div>
-                <div class="popup-govde" style="padding:12px;font-family:'Inter',sans-serif;">
-                    <h3 style="margin:0 0 8px 0;font-size:14px;color:rgb(10, 29, 86);">${row.ADI || "-"}</h3>
-                    <div class="popup-satir" style="margin-bottom:4px;font-size:12px;"><span class="popup-etiket" style="color:#64748b;font-weight:500;margin-right:6px;">İlçe:</span><span class="popup-deger" style="color:#1e293b;font-weight:600;">${row.ILCE || "-"}</span></div>
-                    <div class="popup-satir" style="margin-bottom:4px;font-size:12px;"><span class="popup-etiket" style="color:#64748b;font-weight:500;margin-right:6px;">Mahalle:</span><span class="popup-deger">${row.MAHALLE || "-"}</span></div>
-                    ${row.YOL && row.YOL !== "-" ? `<div class="popup-satir" style="margin-bottom:4px;font-size:12px;"><span class="popup-etiket" style="color:#64748b;font-weight:500;margin-right:6px;">Yol:</span><span class="popup-deger">${row.YOL}</span></div>` : ""}
-                    ${row.ACIKLAMA && row.ACIKLAMA !== "-" ? `<div class="popup-satir" style="margin-bottom:8px;font-size:12px;"><span class="popup-etiket" style="color:#64748b;font-weight:500;margin-right:6px;">Açıklama:</span><span class="popup-deger" style="color:#1e293b;font-weight:500;">${haritaTekSatir(row.ACIKLAMA)}</span></div>` : ""}
-                    <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}" target="_blank" class="popup-yol-tarifi-butonu" style="background-color:${info.renk};color:#ffffff;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:6px;text-decoration:none;font-weight:600;font-size:12px;margin-top:10px;">
-                        <img src="img/yol-tarifi.svg" alt="Yol" class="popup-yol-tarifi-ikonu" style="width:14px;height:14px;filter:brightness(0) invert(1);">Yol Tarifi Al
+                <div class="popup-ust-bilgi" style="background-color:${info.renk};">${info.ad}</div>
+                <div class="popup-govde">
+                    <h3>${row.ADI || "-"}</h3>
+                    <div class="popup-satir"><span class="popup-etiket">İlçe:</span><span class="popup-deger" style="font-weight:600;color:#1e293b;">${row.ILCE || "-"}</span></div>
+                    <div class="popup-satir"><span class="popup-etiket">Mahalle:</span><span class="popup-deger">${row.MAHALLE || "-"}</span></div>
+                    ${row.YOL && row.YOL !== "-" ? `<div class="popup-satir"><span class="popup-etiket">Yol:</span><span class="popup-deger">${row.YOL}</span></div>` : ""}
+                    ${row.ACIKLAMA && row.ACIKLAMA !== "-" ? `<div class="popup-satir"><span class="popup-etiket">Açıklama:</span><span class="popup-deger" style="font-weight:500;">${haritaTekSatir(row.ACIKLAMA)}</span></div>` : ""}
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}" target="_blank" class="popup-yol-tarifi-butonu" style="background-color:${info.renk};color:#ffffff;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;">
+                        <img src="img/yol-tarifi.svg" alt="Yol" class="popup-yol-tarifi-ikonu" style="width:12px;height:12px;filter:brightness(0) invert(1);">Yol Tarifi Al
                     </a>
                 </div>
             </div>`;
-            
-            L.circleMarker([lat, lon], {
-                radius: 6, fillColor: info.renk, color: "#ffffff", weight: 1.5, opacity: 1, fillOpacity: 0.85
-            }).bindPopup(pop).addTo(haritaMarkerGrubu);
+            L.circleMarker([lat, lon], { radius: 6, fillColor: info.renk, color: "#ffffff", weight: 1.5, opacity: 1, fillOpacity: 0.85 }).bindPopup(pop).addTo(haritaMarkerGrubu);
         });
     });
+
+    if (typeof guncelle3DHarita === "function") guncelle3DHarita(secilenKat, secilenIlce);
 }
 
 function koordinatTemizle(val) {
@@ -368,7 +362,7 @@ function koordinatTemizle(val) {
     return (!isNaN(num) && num >= 20 && num <= 45) ? num : null;
 }
 
-// 6. ARAMA KISMI
+// 5. Arama İşlemleri (Autocomplete Arama)
 let ilceListesi = [];
 let mahalleListesi = [];
 let suankiOneriIndeksi = -1;
@@ -383,9 +377,7 @@ function metinTemizle(str) {
 
 function aramaGirdisiniCozumle(query) {
     let kelimeler = query.split(" ").filter(Boolean);
-    let bulunanIlce = "";
-    let bulunanMahalle = "";
-    let bulunanKategoriId = "";
+    let bulunanIlce = "", bulunanMahalle = "", bulunanKategoriId = "";
 
     kelimeler.map(metinTemizle).filter(k => k.length >= 2).forEach(k => {
         let escIlce = ilceListesi.find(ilce => metinTemizle(ilce).includes(k) || k.includes(metinTemizle(ilce)));
@@ -398,15 +390,14 @@ function aramaGirdisiniCozumle(query) {
         }
     });
 
-    const kisaltmalar = { pl: "plajlar", pla: "plajlar", me: "meydanlar", mey: "meydanlar", ha: "hamamlar", ham: "hamamlar", ka: "kaplicalar", kap: "kaplicalar", fu: "fuar", fua: "fuar", an: "antikkentler", ant: "antikkentler", ku: "kuleanitveheykeller", kul: "kuleanitveheykeller", mu: "muzeler", muz: "muzeler", ty: "tarihiyapilar", tya: "tarihiyapilar", tyap: "tarihiyapilar", ts: "tarihisuyapilari", tsu: "tarihisuyapilari", tsuy: "tarihisuyapilari", tc: "tarihicarsivehanlar", tca: "tarihicarsivehanlar", tcar: "tarihicarsivehanlar" };
+    const kisaltmalar = { pl: "plajlar", pla: "plajlar", me: "meydanlar", mey: "meydanlar", ha: "hamamlar", ham: "hamamlar", ka: "kaplicalar", kap: "kaplicalar", fu: "fuar", fua: "fuar", an: "antikkentler", ant: "antikkentler", ku: "kuleanitveheykeller", kul: "kuleanitveheykeller", mu: "muzeler", muz: "muzeler", ty: "tarihiyapilar", tya: "tarihiyapilar", ts: "tarihisuyapilari", tc: "tarihicarsivehanlar" };
     kelimeler.map(metinTemizle).forEach(k => {
         if (kisaltmalar[k]) bulunanKategoriId = kisaltmalar[k];
         else if (k.length >= 3) {
-            let escKatKey = kategoriler.find(key => metinTemizle(katBilgisi[key].adi).includes(k) || katBilgisi[key].anahtar.some(a => metinTemizle(a).includes(k) || k.includes(metinTemizle(a))));
+            let escKatKey = kategoriler.find(key => metinTemizle(katBilgisi[key].adi).includes(k) || katBilgisi[key].anahtar.some(a => metinTemizle(a).includes(k)));
             if (escKatKey) bulunanKategoriId = escKatKey;
         }
     });
-
     return { ilce: bulunanIlce, mahalle: bulunanMahalle, kategoriId: bulunanKategoriId };
 }
 
@@ -420,14 +411,12 @@ function harfVurgula(text, query) {
     return text;
 }
 
-// Prepare filter values
 function aramaVerileriniHazirla() {
     ilceListesi = []; mahalleListesi = [];
     kategoriler.forEach(kat => {
         (veriHavuzu[kat] || []).forEach(item => {
             let ilceAd = (item.ILCE || "").trim().toUpperCase();
             if (ilceAd && !ilceListesi.includes(ilceAd)) ilceListesi.push(ilceAd);
-            
             let mah = (item.MAHALLE || "").trim();
             if (mah && ilceAd && !mahalleListesi.some(m => m.mahalle === mah && m.ilce === ilceAd)) {
                 mahalleListesi.push({ mahalle: mah, ilce: ilceAd });
@@ -439,11 +428,7 @@ function aramaVerileriniHazirla() {
 
 function aramaOnerileriniGoster(aranan) {
     let arananTemiz = metinTemizle(aranan);
-    if (!arananTemiz) {
-        onerileriGizle();
-        return;
-    }
-
+    if (!arananTemiz) { onerileriGizle(); return; }
     if (ilceListesi.length === 0) aramaVerileriniHazirla();
 
     let kombinasyon = null;
@@ -452,13 +437,11 @@ function aramaOnerileriniGoster(aranan) {
         kombinasyon = { ilce: cozum.ilce, mahalle: cozum.mahalle, kategoriId: cozum.kategoriId, kategoriAdi: katBilgisi[cozum.kategoriId].adi, baslik: cozum.mahalle ? `${cozum.mahalle} Mah. (${cozum.ilce})` : cozum.ilce };
     }
 
-    let eslesenKategoriler = kategoriler
-        .filter(key => metinTemizle(katBilgisi[key].adi).includes(arananTemiz) || katBilgisi[key].anahtar.some(a => metinTemizle(a).includes(arananTemiz)))
-        .map(key => ({ id: key, adi: katBilgisi[key].adi }));
+    let eslesenKategoriler = kategoriler.filter(key => metinTemizle(katBilgisi[key].adi).includes(arananTemiz) || katBilgisi[key].anahtar.some(a => metinTemizle(a).includes(arananTemiz))).map(key => ({ id: key, adi: katBilgisi[key].adi }));
     let eslesenIlceler = ilceListesi.filter(ilce => metinTemizle(ilce).includes(arananTemiz));
     let eslesenMahalleler = mahalleListesi.filter(m => metinTemizle(m.mahalle).includes(arananTemiz));
-    
     let eslesenNoktalar = [];
+    
     kategoriler.forEach(kat => {
         (veriHavuzu[kat] || []).forEach(item => {
             let adi = (item.ADI || item.ACIKLAMA || "").trim();
@@ -472,14 +455,12 @@ function aramaOnerileriniGoster(aranan) {
         onerileriKutusuGosterYok();
         return;
     }
-
     onerileriCiz(eslesenKategoriler.slice(0, 3), eslesenIlceler.slice(0, 4), eslesenMahalleler.slice(0, 5), eslesenNoktalar.slice(0, 8), aranan, kombinasyon);
 }
 
 function onerileriCiz(kats, ilceler, mahalleler, noktalar, aranan, kombinasyon) {
     let kutu = document.getElementById("arama-onerileri");
     if (!kutu) return;
-
     let html = "";
 
     if (kombinasyon) {
@@ -531,7 +512,6 @@ function onerileriCiz(kats, ilceler, mahalleler, noktalar, aranan, kombinasyon) 
 
     kutu.innerHTML = html;
     kutu.style.display = "block";
-
     kutu.querySelectorAll(".oneri-ogesi").forEach(item => {
         item.addEventListener("mousedown", () => secimiUygula(item));
     });
@@ -591,8 +571,7 @@ function secimiUygula(item) {
         onerileriGizle();
         aramaYapKombinasyon(ilce, mahalle, deger);
     } else if (tip === "kategori") {
-        let ad = item.getAttribute("data-ad");
-        input.value = ad;
+        input.value = item.getAttribute("data-ad");
         onerileriGizle();
         aramaYap(deger, null, deger, "kategori");
     } else if (tip === "ilce") {
@@ -622,7 +601,6 @@ function kartiAc(kat) {
     }
 }
 
-// 7. FILTRELEME VE TABLO ARAMALARI
 function kartiKapat(kat) {
     let kart = document.getElementById(kat + "-karti");
     let kutu = document.getElementById(kat + "-tablo-kutusu");
@@ -645,7 +623,6 @@ function aramaYapKombinasyon(ilce, mahalle, kategoriId) {
 
     let aramaKutusu = document.getElementById(kategoriId + "-arama-kutusu");
     if (aramaKutusu) aramaKutusu.value = mahalle || "";
-
     filtrele(kategoriId);
 
     let kart = document.getElementById(kategoriId + "-karti");
@@ -663,10 +640,7 @@ function aramaYap(deger, ilce, kat, tur) {
         let aramaKutusu = document.getElementById(k + "-arama-kutusu");
         
         let seciciVal = (tur === "kategori") ? "" : ((tur === "ilce" ? deger : ilce) || "").toUpperCase();
-        if (aramaKutusu) {
-            aramaKutusu.value = (tur === "mahalle" || (tur === "nokta" && k === kat)) ? deger : "";
-        }
-
+        if (aramaKutusu) aramaKutusu.value = (tur === "mahalle" || (tur === "nokta" && k === kat)) ? deger : "";
         if (secici) {
             secici.dataset.selectedValue = seciciVal;
             secici.value = seciciVal;
@@ -694,7 +668,6 @@ function aramaYapGenel() {
     }
 
     let qNorm = metinTemizle(query);
-
     let escKatKey = kategoriler.find(key => metinTemizle(katBilgisi[key].adi) === qNorm || katBilgisi[key].anahtar.some(ak => metinTemizle(ak) === qNorm));
     if (escKatKey) return aramaYap(katBilgisi[escKatKey].adi, null, escKatKey, "kategori");
 
@@ -703,10 +676,7 @@ function aramaYapGenel() {
 
     kategoriler.forEach(kat => {
         let secici = document.getElementById(kat + "-ilce-secici");
-        if (secici) {
-            secici.dataset.selectedValue = "";
-            secici.value = "";
-        }
+        if (secici) { secici.dataset.selectedValue = ""; secici.value = ""; }
         let aramaKutusu = document.getElementById(kat + "-arama-kutusu");
         if (aramaKutusu) aramaKutusu.value = query;
         filtrele(kat);
@@ -725,7 +695,6 @@ function initAnaArama() {
     if (!input) return;
 
     temizleButonuGuncelle();
-
     input.addEventListener("input", e => { temizleButonuGuncelle(); aramaOnerileriniGoster(e.target.value); });
     input.addEventListener("focus", e => { temizleButonuGuncelle(); if (e.target.value.trim()) aramaOnerileriniGoster(e.target.value); });
     input.addEventListener("keydown", e => { if (e.key === "Escape") aramayiTemizle(); });
