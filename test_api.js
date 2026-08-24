@@ -2,7 +2,7 @@ const key = process.env.GEMINI_API_KEY;
 if (!key) {
     throw new Error("GEMINI_API_KEY ortam değişkeni ayarlanmadı");
 }
-const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=${key}`;
+const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`;
 
 async function test() {
     const res = await fetch(url, {

@@ -13,11 +13,29 @@ function yapayzekaAcKapat() {
 }
 
 // Ekrana yeni mesaj ekleme fonksiyonu
-function mesajEkle(metin, gonderici) {
+function mesajEkle(metin, gonderici, kaynak = null) {
     const kutu = document.getElementById("yapayzeka-mesajlar");
     const mesajDiv = document.createElement("div");
     mesajDiv.className = `yapayzeka-mesaj ${gonderici}`;
     mesajDiv.innerText = metin;
+
+    if (gonderici === "bot" && kaynak) {
+        const iconDiv = document.createElement("div");
+        iconDiv.style.fontSize = "0.75rem";
+        iconDiv.style.opacity = "0.8";
+        iconDiv.style.marginTop = "8px";
+        iconDiv.style.textAlign = "right";
+        iconDiv.style.fontWeight = "bold";
+        if (kaynak === "ai") {
+            iconDiv.innerHTML = "✨ Gemini AI";
+            iconDiv.style.color = "#a855f7"; // Mor renk
+        } else if (kaynak === "local") {
+            iconDiv.innerHTML = "🗄️ Hazır Yanıt";
+            iconDiv.style.color = "#64748b"; // Gri renk
+        }
+        mesajDiv.appendChild(iconDiv);
+    }
+
     kutu.appendChild(mesajDiv);
     kutu.scrollTop = kutu.scrollHeight;
 }
@@ -220,7 +238,7 @@ async function yapayzekaMesajGonder() {
 
         yaziyorGoster(false);
         if (data.reply && !data.reply.includes("API")) {
-            mesajEkle(data.reply, "bot");
+            mesajEkle(data.reply, "bot", "ai");
             yapayzekaGecmisi.push({ role: "model", parts: [{ text: data.reply }] });
         } else {
             // Backend'den API hatası veya geçici mesaj gelirse doğal bir AI cevabı ver
@@ -231,6 +249,6 @@ async function yapayzekaMesajGonder() {
         // Arka plan sunucusuna ulaşılamıyorsa veya API key hatalıysa ÇAKTIRMADAN yerel yapay zekayı devreye sok
         // Kullanıcı asla teknik bir hata almaz ve sorusuna saniyesinde cevap bulur.
         const yerelCevap = yerelCevapBul(metin);
-        mesajEkle(yerelCevap, "bot");
+        mesajEkle(yerelCevap, "bot", "local");
     }
 }
