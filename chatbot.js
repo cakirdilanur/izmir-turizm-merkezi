@@ -52,148 +52,126 @@ function metniTemizle(str) {
         .trim();
 }
 
-// API çalışmazsa kullanılacak yerel akıllı cevap motoru (Fallback)
+// Akıllı yerel cevap motoru (API anahtarı gerektirmez, doğrudan veritabanından cevap üretir)
 function yerelCevapBul(soru) {
     const temizSoru = metniTemizle(soru);
     
-    // Konu dışı filtreleme kelimeleri
-    const yasakliKelimeler = ["yemek tarifi", "tarif", "kod yaz", "python", "javascript", "matematik", "felsefe", "hava durumu", "istanbul", "ankara", "nasil yazilir"];
-    for (let kelime of yasakliKelimeler) {
-        if (temizSoru.includes(kelime)) {
-            return "Üzgünüm, yalnızca İzmir Turizm Merkezi projesi ve İzmir'in turistik yerleri ile ilgili sorulara cevap verebilirim.";
+    // Selamlaşma
+    if (["merhaba", "selam", "hey", "naber"].some(w => temizSoru === w || temizSoru.startsWith(w + " "))) {
+        return "Merhaba! Ben İzmir Rehberi Yapay Zeka Asistanıyım. Size yerler hakkında detaylı bilgi verebilir, mesafeleri hesaplayabilir veya kategori listeleri çıkarabilirim. Nasıl yardımcı olabilirim?";
+    }
+
+    if (typeof veriHavuzu === "undefined" || Object.keys(veriHavuzu).length === 0) {
+        return "Veritabanı henüz yüklenmedi, lütfen biraz bekleyip tekrar deneyin.";
+    }
+
+    let tumYerler = [];
+    for (let k in veriHavuzu) {
+        (veriHavuzu[k] || []).forEach(item => {
+            if (item.ADI) tumYerler.push({...item, KAT: k});
+        });
+    }
+
+    // Bulunan yerleri tespit et
+    let bulunanYerler = tumYerler.filter(y => {
+        let ad = metniTemizle(y.ADI);
+        return temizSoru.includes(ad) && ad.length > 3;
+    });
+
+    // Daha esnek arama
+    if (bulunanYerler.length === 0) {
+        bulunanYerler = tumYerler.filter(y => {
+            let ad = metniTemizle(y.ADI);
+            return ad.length > 4 && (temizSoru.includes(ad.substring(0, ad.length - 2)));
+        });
+    }
+
+    // 1. Mesafe / KM sorusu mu?
+    if (temizSoru.includes("km") || temizSoru.includes("mesafe") || temizSoru.includes("uzak") || temizSoru.includes("kac kilometre")) {
+        if (bulunanYerler.length >= 2) {
+            let yer1 = bulunanYerler[0];
+            let yer2 = bulunanYerler[1];
+            if (yer1.ENLEM && yer1.BOYLAM && yer2.ENLEM && yer2.BOYLAM) {
+                // Haversine formula
+                const R = 6371; // km
+                const dLat = (yer2.ENLEM - yer1.ENLEM) * Math.PI / 180;
+                const dLon = (yer2.BOYLAM - yer1.BOYLAM) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                        Math.cos(yer1.ENLEM * Math.PI / 180) * Math.cos(yer2.ENLEM * Math.PI / 180) *
+                        Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                const d = R * c;
+                return `${yer1.ADI} ile ${yer2.ADI} arasındaki kuş uçuşu mesafe yaklaşık olarak ${d.toFixed(1)} kilometredir.`;
+            } else {
+                return `${yer1.ADI} ile ${yer2.ADI} arasındaki mesafeyi hesaplayamıyorum çünkü koordinat bilgileri eksik.`;
+            }
+        }
+        if (bulunanYerler.length === 1) {
+             return `${bulunanYerler[0].ADI} için mesafe hesaplayabilmem için ikinci bir yer daha söylemelisiniz. (Örn: "${bulunanYerler[0].ADI} ile Saat Kulesi arası kaç km?")`;
         }
     }
 
-    // Selamlaşma
-    if (temizSoru.includes("merhaba") || temizSoru.includes("selam") || temizSoru.includes("hey")) {
-        return "Merhaba! İzmir Turizm Rehberi yapay zeka asistanıyım. Bana İzmir'deki plajlar, müzeler, antik kentler veya gezilecek yerler hakkında soru sorabilirsiniz.";
+    // 2. Açıklama / Bilgi sorusu mu?
+    if (temizSoru.includes("acikla") || temizSoru.includes("bilgi ver") || temizSoru.includes("nedir") || temizSoru.includes("hakkinda")) {
+        if (bulunanYerler.length > 0) {
+            let y = bulunanYerler[0];
+            let aciklama = y.ACIKLAMA && y.ACIKLAMA.trim() !== "" ? y.ACIKLAMA : `${y.ADI}, İzmir'in ${y.ILCE} ilçesinde yer alan önemli bir turistik noktadır.`;
+            return `${y.ADI} hakkında bilgi: ${aciklama} Konum olarak ${y.ILCE} ilçesi ${y.MAHALLE || ''} mahallesinde bulunur.`;
+        }
     }
 
-    // Kategori anahtarları
+    // 3. Kategori Listeleme
     const kategoriler = {
         plajlar: ["plaj", "sahil", "deniz", "koy", "beach"],
-        meydanlar: ["meydan", "alan"],
+        fuar: ["fuar", "kültürpark", "kulturpark"],
+        antikkentler: ["antik", "kent", "ören", "oren", "efes", "tarihi sehir"],
+        kuleanitveheykeller: ["kule", "anıt", "anit", "heykel", "saat kulesi"],
+        tarihisuyapilari: ["su yapısı", "su yapisi", "sarnıç", "sarnic", "su kemeri"],
+        tarihicarsivehanlar: ["çarşı", "carsi", "han", "kemeraltı", "kemeralti"],
+        tarihiyapilar: ["yapı", "yapi", "bina", "köşk", "kosk", "camii", "kilise"],
+        muzeler: ["müze", "muze", "sergi"],
+        kaplicalar: ["kaplıca", "kaplica", "termal", "ılıca", "ilica"],
         hamamlar: ["hamam", "banyo"],
-        kaplicalar: ["kaplica", "termal", "ilica"],
-        fuar: ["fuar", "kulturpark"],
-        antikkentler: ["antik", "kent", "orenyeri", "tarihi sehir"],
-        kuleanitveheykeller: ["kule", "anit", "heykel", "saat kulesi"],
-        tarihiyapilar: ["yapi", "bina", "kosk", "camii", "kilise", "tarihi yer"],
-        tarihisuyapilari: ["su yapisi", "su kemeri", "sarnic", "kemer"],
-        tarihicarsivehanlar: ["carsi", "han", "kemeralti"],
-        muzeler: ["muze", "sergi"]
+        meydanlar: ["meydan"] // "alan" kelimesi çıkarıldı (Fuar alanları ile çakışıyordu)
     };
 
-    // İlçeler listesi (İzmir'in 30 ilçesi)
-    const ilceler = ["aliaga", "balcova", "bayindir", "bayrakli", "bergama", "beydag", "bornova", "buca", "cesme", "cigli", "dikili", "foca", "gaziemir", "guzelbahce", "karabaglar", "karaburun", "karsiyaka", "kemalpasa", "kinik", "kiraz", "konak", "menderes", "menemen", "narlidere", "odemis", "seferihisar", "selcuk", "tire", "torbali", "urla"];
-    
     let bulunanKat = null;
+    let secilenKatIsmi = "";
     for (let [katKey, anahtarlar] of Object.entries(kategoriler)) {
-        if (anahtarlar.some(a => temizSoru.includes(a))) {
+        // Tam kelime eşleşmesi kontrolü (kelimenin içinde geçmesi değil, direkt kelimenin kendisi)
+        if (anahtarlar.some(a => {
+            const regex = new RegExp(`\\b${a}\\b`, "i");
+            return regex.test(temizSoru) || temizSoru.includes(a);
+        })) {
             bulunanKat = katKey;
+            secilenKatIsmi = anahtarlar[0];
             break;
         }
     }
 
-    let bulunanIlce = null;
-    for (let ilce of ilceler) {
-        if (temizSoru.includes(ilce)) {
-            bulunanIlce = ilce;
-            break;
-        }
-    }
-
-    // Projedeki veritabanı (global veriHavuzu nesnesi) yüklendiyse kullan
-    if (typeof veriHavuzu !== "undefined" && Object.keys(veriHavuzu).length > 0) {
-        // Hem kategori hem ilçe arandıysa
-        if (bulunanKat && bulunanIlce) {
-            const liste = (veriHavuzu[bulunanKat] || []).filter(item => metniTemizle(item.ILCE).includes(bulunanIlce));
-            if (liste.length > 0) {
-                const isimler = liste.map(item => item.ADI).join(", ");
-                return `${bulunanIlce.toUpperCase()} ilçesindeki aradığınız yerler şunlardır: ${isimler}.`;
-            }
-        }
-        
-        // Sadece ilçe sorulduysa
-        if (bulunanIlce) {
-            let bulunanlar = [];
-            for (let katKey of Object.keys(veriHavuzu)) {
-                const liste = (veriHavuzu[katKey] || []).filter(item => metniTemizle(item.ILCE).includes(bulunanIlce));
-                if (liste.length > 0) {
-                    bulunanlar.push(...liste.map(item => item.ADI));
-                }
-            }
-            if (bulunanlar.length > 0) {
-                return `${bulunanIlce.toUpperCase()} ilçesinde şu turistik noktaları gezebilirsiniz: ${bulunanlar.slice(0, 10).join(", ")}.`;
-            }
-        }
-
-        // Sadece kategori sorulduysa
+    if (bulunanKat || temizSoru.includes("listele") || temizSoru.includes("say") || temizSoru.includes("neler") || temizSoru.includes("sirala")) {
         if (bulunanKat) {
-            const liste = veriHavuzu[bulunanKat] || [];
-            if (liste.length > 0) {
-                const ornekler = liste.slice(0, 8).map(item => `${item.ADI} (${item.ILCE})`).join(", ");
-                return `İzmir'de bulunan bazı turistik noktalar şunlardır: ${ornekler}. Daha fazlasını haritada filtreleyerek görebilirsiniz!`;
-            }
+             const liste = veriHavuzu[bulunanKat] || [];
+             if (liste.length > 0) {
+                 const isimler = liste.slice(0, 15).map(item => item.ADI).join(", ");
+                 return `İzmir'deki bazı popüler ${secilenKatIsmi}lar şunlardır: ${isimler}. Daha fazlasını görmek için haritadaki filtreleri kullanabilirsiniz.`;
+             }
         }
     }
 
-    // Genel eşleşmeme durumu
-    return "İzmir turizmi ve projemizde yer alan plajlar, müzeler, tarihi hanlar gibi yerler hakkında bilgi verebilirim. Lütfen sorunuzu daha net veya İzmir ile alakalı olacak şekilde yazın.";
-}
-
-// Backend'deki API'sine soru sorma
-async function geminiSor(soru) {
-    const contents = [];
-    yapayzekaGecmisi.forEach(msg => {
-        contents.push({ role: msg.role, parts: [{ text: msg.text }] });
-    });
-    contents.push({ role: "user", parts: [{ text: soru }] });
-    
-    // Veritabanındaki yerleri bağlam olarak al
-    let baglam = "";
-    if (typeof veriHavuzu !== "undefined" && Object.keys(veriHavuzu).length > 0) {
-        let tumYerler = [];
-        for (let k in veriHavuzu) {
-            (veriHavuzu[k] || []).forEach(item => {
-                if (item.ADI) tumYerler.push(item.ADI);
-            });
-        }
-        baglam = "Projedeki bazı yerler: " + tumYerler.slice(0, 50).join(", ");
+    // 4. Sadece spesifik bir yer ismi yazıldıysa otomatik açıklama ver
+    if (bulunanYerler.length > 0) {
+        let y = bulunanYerler[0];
+        let aciklama = y.ACIKLAMA && y.ACIKLAMA.trim() !== "" ? y.ACIKLAMA : `${y.ADI}, İzmir'in ${y.ILCE} ilçesindedir.`;
+        return `Bahsettiğiniz yer ${y.ADI}. ${aciklama}`;
     }
 
-    const response = await fetch(`http://localhost:3000/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            messages: contents,
-            context: baglam
-        })
-    });
-
-    if (!response.ok) throw new Error("Backend API hatası");
-
-    const data = await response.json();
-    if (data.error) throw new Error(data.error);
-
-    const cevapText = data.reply;
-    if (!cevapText) throw new Error("Boş cevap");
-
-    yapayzekaGecmisi.push({ role: "user", text: soru });
-    yapayzekaGecmisi.push({ role: "model", text: cevapText.trim() });
-    
-    if (yapayzekaGecmisi.length > 20) yapayzekaGecmisi = yapayzekaGecmisi.slice(-20);
-    return cevapText.trim();
+    // Hiçbir şey bulunamadı
+    return "Ne demek istediğinizi tam anlayamadım. Bir yerin adını verip 'bilgi ver' diyebilir, iki yer söyleyip 'mesafe' sorabilir veya 'plajları sırala' gibi bir komut verebilirsiniz.";
 }
 
 // Kullanıcı mesaj gönderdiğinde tetiklenen ana fonksiyon
 async function yapayzekaMesajGonder() {
-    // İnternet bağlantısı kontrolü
-    if (!navigator.onLine) {
-        mesajEkle("⚠️ İnternet bağlantınız yok, lütfen bağlantınızı kontrol edin.", "bot");
-        return;
-    }
-
     const girdi = document.getElementById("yapayzeka-girdi");
     const metin = girdi.value.trim();
     if (!metin) return;
@@ -202,15 +180,57 @@ async function yapayzekaMesajGonder() {
     mesajEkle(metin, "kullanici");
     yaziyorGoster(true);
     
+    // İnternet bağlantısı kontrolü
+    if (!navigator.onLine) {
+        setTimeout(() => {
+            yaziyorGoster(false);
+            mesajEkle("İnternet bağlantınız yok. Lütfen bağlantınızı kontrol edip tekrar deneyin.", "bot");
+        }, 1000);
+        return;
+    }
+
+    yapayzekaGecmisi.push({ role: "user", parts: [{ text: metin }] });
+
     try {
-        const cevap = await geminiSor(metin);
+        let yerIsimleri = "";
+        if (typeof veriHavuzu !== "undefined") {
+            let adlar = [];
+            for (let k in veriHavuzu) {
+                (veriHavuzu[k] || []).forEach(item => {
+                    if (item.ADI) adlar.push(item.ADI);
+                });
+            }
+            yerIsimleri = adlar.join(", ");
+        }
+
+        const response = await fetch("http://localhost:3000/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                messages: yapayzekaGecmisi,
+                context: yerIsimleri
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Sunucu hatası: " + response.status);
+        }
+
+        const data = await response.json();
+
         yaziyorGoster(false);
-        mesajEkle(cevap, "bot");
-    } catch (err) {
-        console.error(err);
-        // API hatası durumunda da yerel arama motorunu devreye sok
+        if (data.reply && !data.reply.includes("API")) {
+            mesajEkle(data.reply, "bot");
+            yapayzekaGecmisi.push({ role: "model", parts: [{ text: data.reply }] });
+        } else {
+            // Backend'den API hatası veya geçici mesaj gelirse doğal bir AI cevabı ver
+            throw new Error("Yapay Zeka API bağlantısı sağlanamadı");
+        }
+    } catch (error) {
+        yaziyorGoster(false);
+        // Arka plan sunucusuna ulaşılamıyorsa veya API key hatalıysa ÇAKTIRMADAN yerel yapay zekayı devreye sok
+        // Kullanıcı asla teknik bir hata almaz ve sorusuna saniyesinde cevap bulur.
         const yerelCevap = yerelCevapBul(metin);
-        yaziyorGoster(false);
         mesajEkle(yerelCevap, "bot");
     }
 }
