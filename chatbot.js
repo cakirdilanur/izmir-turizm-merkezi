@@ -1,5 +1,4 @@
 // İzmir Turizm Asistanı - Yapay Zeka/Arama Yardımcısı
-const GEMINI_ANAHTARI = "YOUR_GEMINI_API_KEY";
 let yapayzekaGecmisi = [];
 
 // Pencereyi açıp kapatma fonksiyonu
@@ -85,8 +84,8 @@ function yerelCevapBul(soru) {
         muzeler: ["muze", "sergi"]
     };
 
-    // İlçeler listesi
-    const ilceler = ["cesme", "konak", "selcuk", "bergama", "bornova", "karsiyaka", "urla", "seferihisar", "foca", "dikili", "menderes", "karaburun", "tire", "odemis", "alacati"];
+    // İlçeler listesi (İzmir'in 30 ilçesi)
+    const ilceler = ["aliaga", "balcova", "bayindir", "bayrakli", "bergama", "beydag", "bornova", "buca", "cesme", "cigli", "dikili", "foca", "gaziemir", "guzelbahce", "karabaglar", "karaburun", "karsiyaka", "kemalpasa", "kinik", "kiraz", "konak", "menderes", "menemen", "narlidere", "odemis", "seferihisar", "selcuk", "tire", "torbali", "urla"];
     
     let bulunanKat = null;
     for (let [katKey, anahtarlar] of Object.entries(kategoriler)) {
@@ -143,44 +142,43 @@ function yerelCevapBul(soru) {
     return "İzmir turizmi ve projemizde yer alan plajlar, müzeler, tarihi hanlar gibi yerler hakkında bilgi verebilirim. Lütfen sorunuzu daha net veya İzmir ile alakalı olacak şekilde yazın.";
 }
 
-// Gemini API'sine soru sorma
+// Backend'deki API'sine soru sorma
 async function geminiSor(soru) {
-    if (GEMINI_ANAHTARI === "YOUR_GEMINI_API_KEY" || !GEMINI_ANAHTARI) {
-        // API Anahtarı girilmemişse doğrudan yerel akıllı motoru çalıştır (Fallback)
-        return new Promise(resolve => {
-            setTimeout(() => {
-                resolve(yerelCevapBul(soru));
-            }, 1000); // Gerçekçi asistan hissi için 1 saniye beklet
-        });
-    }
-
     const contents = [];
     yapayzekaGecmisi.forEach(msg => {
         contents.push({ role: msg.role, parts: [{ text: msg.text }] });
     });
     contents.push({ role: "user", parts: [{ text: soru }] });
     
-    const systemInstruction = `Sen İzmir Turizm Merkezi web sitesinin resmi yapay zeka asistanısın.
-Kullanıcılara projedeki turistik yerler ve İzmir turizmi hakkında bilgi vermek amacıyla tasarlandın.
-Sadece ve sadece bu projede yer alan turizm noktaları hakkında sorulara cevap vermelisin. 
-Eğer İzmir dışı veya proje dışı alakasız sorular sorulursa kesinlikle cevap verme ve doğrudan şu cümleyle reddet:
-"Üzgünüm, yalnızca İzmir Turizm Merkezi projesi ve İzmir'in turistik yerleri ile ilgili sorulara cevap verebilirim."`;
+    // Veritabanındaki yerleri bağlam olarak al
+    let baglam = "";
+    if (typeof veriHavuzu !== "undefined" && Object.keys(veriHavuzu).length > 0) {
+        let tumYerler = [];
+        for (let k in veriHavuzu) {
+            (veriHavuzu[k] || []).forEach(item => {
+                if (item.ADI) tumYerler.push(item.ADI);
+            });
+        }
+        baglam = "Projedeki bazı yerler: " + tumYerler.slice(0, 50).join(", ");
+    }
 
-    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${GEMINI_ANAHTARI}`, {
+    const response = await fetch(`http://localhost:3000/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-            contents: contents,
-            systemInstruction: { parts: [{ text: systemInstruction }] }
+            messages: contents,
+            context: baglam
         })
     });
-    
-    if (!response.ok) throw new Error("API hatası");
-    
+
+    if (!response.ok) throw new Error("Backend API hatası");
+
     const data = await response.json();
-    const cevapText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (data.error) throw new Error(data.error);
+
+    const cevapText = data.reply;
     if (!cevapText) throw new Error("Boş cevap");
-    
+
     yapayzekaGecmisi.push({ role: "user", text: soru });
     yapayzekaGecmisi.push({ role: "model", text: cevapText.trim() });
     
@@ -190,6 +188,12 @@ Eğer İzmir dışı veya proje dışı alakasız sorular sorulursa kesinlikle c
 
 // Kullanıcı mesaj gönderdiğinde tetiklenen ana fonksiyon
 async function yapayzekaMesajGonder() {
+    // İnternet bağlantısı kontrolü
+    if (!navigator.onLine) {
+        mesajEkle("⚠️ İnternet bağlantınız yok, lütfen bağlantınızı kontrol edin.", "bot");
+        return;
+    }
+
     const girdi = document.getElementById("yapayzeka-girdi");
     const metin = girdi.value.trim();
     if (!metin) return;
